@@ -26,7 +26,7 @@ Craft typically renders object templates in response to specific actions, like a
 Consequently, it’s possible for those values to become stale. If the dynamic attributes in a URI template belong exclusively to the object it was rendered for, it should always be up-to-date—but if it includes attributes or variables from _other_ sources (like the [environment](../configure.md#env) or another element), Craft isn’t always able to invalidate those cached values. There are two features in place, though, to help avoid common problems with URIs:
 
 - Whenever an entry in a [structure](../reference/element-types/entries.md#structures) are saved, the slugs and URIs of its descendants are recursively re-rendered. This helps hierarchical URIs stay in sync with their parent element(s).
-- If a component is updated via project config in a way that _could_ change URIs of the elements it governs, Craft re-saves those elements. An example of this would be the URI format for a category group in a given site; only elements in sites that 
+- If a component is updated via project config in a way that _could_ change URIs of the elements it governs, Craft re-saves those elements. An example of this would be the URI format for a section in a given site; only elements in sites that actually changed, rather than every entry in the section.
 
 ::: tip
 Craft’s [`resave/*` commands](../reference/cli.md#resave) can be run on an entire section, category group, or other slice of your elements to re-render their URIs, if you believe a change has caused them to become stale. You must run this command in each environment the change is made!
@@ -58,8 +58,6 @@ Global variables must be referenced using the normal Twig output tags, not the [
 ### Stability
 
 When writing an object template, consider the stability of the resulting value! If you use values that change (like `dateUpdated` or the global `now` variable), the resulting string may change every time you edit an element. Craft only routes to the latest revision of an element, so unstable URI templates will invalidate old URLs.
-
-This is also important to keep in mind for 
 
 ## Syntax
 
