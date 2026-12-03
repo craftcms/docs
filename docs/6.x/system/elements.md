@@ -242,6 +242,20 @@ Craft can export sets of elements to CSV, JSON, XML, XLSX, or YAML. The **Export
 
 A streamlined version of indexes are used when adding elements to a [relational](relations.md) field via a modal. Depending on the field’s configuration, Craft may hide sources or actions, and disable [slideouts](control-panel.md#slideouts) (except to create a new element, in-context) and pagination (in favor of scrolling). Internally, Craft refers to these variations as “contexts,” which [plugins](../extend/element-types.md#sources) have an opportunity to modify.
 
+## Activity
+
+Craft tracks a variety of actions on elements in the **Activity** sidebar tab:
+
+- Creating, modifying, deleting, duplicating, merging, moving, and restoring the element itself;
+- Status changes;
+- Creating, deleting, saving, and applying drafts of the element;
+- Adding and removing site-specific versions of the element;
+- Restoring revisions of the element;
+
+Editors can leave comments on an element, at any stage; editing or deleting a comment also logs an event.
+Any time a [workflow](workflows.md) changes state, Craft adds an activity event.
+
+
 ## Chips & Cards
 
 <img src="../images/element-chips.png" alt="An element “chip” with a title, thumbnail, and label indicated it has been modified." />
