@@ -202,15 +202,6 @@ headers:
   X-Location: '{request.cf}'
 ```
 
-To send a literal brace, escape it as `\{` or `\}`:
-
-```yml
-headers:
-  X-Location: '\{"country":"{request.cf.country}"\}'
-```
-
-In double-quoted YAML strings, write `\\{` and `\\}` instead.
-
 Rules can’t set these headers, and the gateway skips them:
 
 - `Host`, `Content-Length`, `Accept-Encoding`, and `Expect`
