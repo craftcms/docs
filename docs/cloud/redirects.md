@@ -179,7 +179,7 @@ rewrites:
         X-Forwarded-Region: '{request.cf.regionCode}'
 ```
 
-The `request` options only apply to destinations outside Craft Cloud.
+The `request` options only apply to destinations outside Craft Cloud. The gateway doesn’t cache responses for rules that use them, and returns the destination’s redirects to the browser instead of following them.
 
 #### Cookies
 
@@ -209,7 +209,3 @@ Rules can’t set these headers, and the gateway skips them:
 - `Cookie` (use [`request.cookies`](#cookies) instead)
 - `Signature`, `Signature-Input`, and `Signature-Agent`
 - Any header starting with `cf-`, `x-cf-`, `x-gateway-`, `x-amz-`, or `x-amzn-`, except `CF-Access-Client-Id` and `CF-Access-Client-Secret` (for destinations behind [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/identity/service-tokens/))
-
-#### Caching and Redirects
-
-The gateway doesn’t cache responses for rules that set `request.cookies` or `request.headers`. These rules also return the destination’s redirects to the browser instead of following them.
