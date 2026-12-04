@@ -40,7 +40,7 @@ The `request` object contains these properties:
 - `url` — A [URL](https://developer.mozilla.org/en-US/docs/Web/API/URL) object wrapping the original request’s full URL.
 - `uri` — Shorthand for everything after the origin in the original request, and similar to `$_SERVER['REQUEST_URI']` in PHP. It is equivalent to `{request.url.pathname}{request.url.search}{request.url.hash}`.
 - `method` — The request’s [HTTP verb](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods).
-- `headers` — A map of request headers and values. Header names aren’t case-sensitive. (Headers with dashes can be used in `destination` substitutions like any other property, e.g: `{request.headers.Content-Type}`)
+- `headers` — A map of request header names (case-insensitive) and values.
 
 ### HTTP Status Codes
 
