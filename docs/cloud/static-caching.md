@@ -177,7 +177,7 @@ Cloud uses the first rule that matches, so you should declare them with _descend
 Note that customizing `query-string` _replaces_ our default behavior and [exclusion list](#ignored-params).
 :::
 
-Each `pattern` uses the same URL matching logic as [rewrites and redirects](redirects.md), and must define at least a `query-string` or `cookies` key.
+Each `pattern` uses the same URL matching logic as [rewrites and redirects](routing.md), and must define at least a `query-string` or `cookies` key.
 
 - **Query String** (`query-string`) — Two nested keys are required:
   - `mode` — Determines the behavior for this rule. `include` treats the provided `keys` as an allow-list; `exclude` treats it as a deny-list.

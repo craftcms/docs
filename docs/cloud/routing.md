@@ -1,28 +1,20 @@
-# Redirects and Rewrites
+# Routing Rules
 
 Craft Cloud allows you to define any number of custom [redirect](#redirects) and [rewrite](#rewrites) rules via your [`craft-cloud.yaml` config file](config.md).
 
 Both features use the flexible [`URLPattern` API](https://developer.mozilla.org/en-US/docs/Web/API/URLPattern/exec) to match request URLs. These rules are evaluated on our gateway, _before_ we pass the request to your Craft application.
 
-## Redirects
+## Patterns and Destinations
 
-Redirection rules live in your `craft-cloud.yaml` file, under a `redirects` key:
+Every rule has a `pattern` that decides which requests it matches, and a `destination` that builds the URL to send them to.
 
-```yml
-php-version: '8.5'
-
-# ...
-
-redirects:
-  - pattern:
-      hostname: 'legacy-domain.com'
-    destination: 'https://new-domain.com/{request.uri}'
-    status: 301
-```
+### Patterns
 
 Each rule’s `pattern` can be a string or an object; either way, it is passed verbatim to the [`new URLPattern(input)` constructor](https://developer.mozilla.org/en-US/docs/Web/API/URLPattern/URLPattern). In effect, you can match based on [parts of a URL](https://developer.mozilla.org/en-US/docs/Web/API/URLPattern/URLPattern#input), without using complex regular expressions.
 
 A pattern (or each of its components) can be a simple string, or include [wildcards and capture groups](https://developer.mozilla.org/en-US/docs/Web/API/URL_Pattern_API#concepts_and_usage).
+
+### Destinations
 
 The `destination` is a pseudo-template used to build a complete URL. It can be a static string or contain substitute information about the original request (`request`) or pattern (`matches`). Additionally, these variables are available to simplify constructing URLs to other Craft Cloud resources:
 
@@ -41,6 +33,28 @@ The `request` object contains these properties:
 - `uri` — Shorthand for everything after the origin in the original request, and similar to `$_SERVER['REQUEST_URI']` in PHP. It is equivalent to `{request.url.pathname}{request.url.search}{request.url.hash}`.
 - `method` — The request’s [HTTP verb](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods).
 - `headers` — A map of request header names (case-insensitive) and values.
+
+Rewrite rules’ [request header templates](#headers) use the same syntax, with a few extra variables.
+
+Put keys that contain dots in brackets. For example, a header template reads the `app.id` cookie with `{request.cookies["app.id"]}`.
+
+To output a literal brace, escape it as `\{` or `\}`. In double-quoted YAML strings, write `\\{` and `\\}` instead.
+
+## Redirects
+
+Redirection rules live in your `craft-cloud.yaml` file, under a `redirects` key:
+
+```yml
+php-version: '8.5'
+
+# ...
+
+redirects:
+  - pattern:
+      hostname: 'legacy-domain.com'
+    destination: 'https://new-domain.com/{request.uri}'
+    status: 301
+```
 
 ### HTTP Status Codes
 
@@ -99,7 +113,7 @@ redirects:
 
 Unlike a [redirect](#redirects), URL rewrites are used to create virtual resources at our gateway—effectively giving you a configurable proxy. This means that when a matching URL is requested, the corresponding origin’s response is sent back, verbatim, without an initial 300-level response.
 
-Rules follow essentially the same structure as redirects: the pattern-matching process and destination templates are identical. Rules are created under a `rewrites` key in your `craft-cloud.yaml` config file.
+Rules use the same [patterns and destinations](#patterns-and-destinations) as redirects, and are created under a `rewrites` key in your `craft-cloud.yaml` config file.
 
 ::: tip
 Using rewrites, you can avoid referencing `cdn.craft.cloud` or updating templates to use [`cloud.artifactUrl`](builds.md#artifact-urls)–any CDN requests can be served directly from your custom domain.
@@ -187,9 +201,9 @@ The `request` options only apply to these destinations. The gateway doesn’t ca
 
 #### Headers
 
-`request.headers` maps header names to values. Values are parsed as templates, using the same placeholders as `destination`, plus two objects that only header templates can read:
+`request.headers` maps header names to values. Values are parsed as templates, using the same placeholders as a [`destination`](#destinations), plus two objects that only header templates can read:
 
-- `request.cookies`: The visitor’s cookies, by name, with the raw values the browser sent. Put names that contain dots in brackets: `{request.cookies["app.id"]}`.
+- `request.cookies`: The visitor’s cookies, by name, with the raw values the browser sent. Put names that contain dots in brackets, like `{request.cookies["app.id"]}`.
 - `request.cf`: [Request data from Cloudflare](https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties), such as `country`, `regionCode`, and `city`.
 
 ```yml

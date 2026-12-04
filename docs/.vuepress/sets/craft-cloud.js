@@ -60,7 +60,7 @@ module.exports = {
           "backups",
           "regions",
           "domains",
-          "redirects",
+          "routing",
           "plugin-development",
           "status",
           "cloudflare",

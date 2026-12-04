@@ -113,7 +113,7 @@ Cloudflare refers to this as the “[Orange-to-Orange](https://developers.cloudf
 Nope, sorry!
 Craft Cloud is serverless and doesn’t use a traditional HTTP server like nginx or Apache.
 
-However, [redirects and rewrites](redirects.md) can be configured via your `craft-cloud.yaml` file.
+However, [redirects and rewrites](routing.md) can be configured via your `craft-cloud.yaml` file.
 
 <a id="ssh"></a>
 

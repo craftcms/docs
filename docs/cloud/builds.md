@@ -95,7 +95,7 @@ The `current` segment takes the place of a specific build ID, and will always po
 
 ### Rewriting Artifact URLs
 
-As an alternative to replacing root-relative asset references in your templates, you can create [rewrite rules](redirects.md) to proxy individual files (or entire directories) from the CDN:
+As an alternative to replacing root-relative asset references in your templates, you can create [rewrite rules](routing.md) to proxy individual files (or entire directories) from the CDN:
 
 ```yml
 rewrites:
