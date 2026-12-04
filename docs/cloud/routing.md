@@ -4,6 +4,23 @@ Craft Cloud allows you to define any number of custom [redirect](#redirects) and
 
 Both features use the flexible [`URLPattern` API](https://developer.mozilla.org/en-US/docs/Web/API/URLPattern/exec) to match request URLs. These rules are evaluated on our gateway, _before_ we pass the request to your Craft application.
 
+```yml
+php-version: '8.5'
+
+# ...
+
+redirects:
+  - pattern:
+      hostname: 'promo-domain.com'
+    destination: 'https://main-domain.com/promo'
+    status: 301
+
+rewrites:
+  - pattern:
+      hostname: 'delivery.main-domain.com'
+    destination: '{assetBaseUrl}/{request.uri}'
+```
+
 ## Patterns and Destinations
 
 Every rule has a `pattern` that decides which requests it matches, and a `destination` that builds the URL to send them to.
