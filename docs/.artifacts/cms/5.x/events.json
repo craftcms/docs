@@ -39612,7 +39612,7 @@
         "class": "craft\\mcp\\AdminInstructions",
         "name": "EVENT_COLLECT_INSTRUCTIONS",
         "type": "craft\\mcp\\events\\CollectingAdminInstructions",
-        "desc": "The event that is triggered when collecting the full instructions returned by `info.get`."
+        "desc": "The event that is triggered when collecting the full instructions returned by `info_get`."
     },
     {
         "class": "craft\\mcp\\AdminInstructions",
