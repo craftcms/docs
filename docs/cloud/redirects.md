@@ -171,7 +171,7 @@ rewrites:
       pathname: '/abc123{/*}?'
     destination: 'https://G-XXXXXXX.fps.goog/abc123/{matches.pathname.groups.0}{request.url.search}'
     request:
-      cookies: [_ga, _ga_XXXXXXX, FPID, FPLC]
+      cookies: [_ga, _ga_XXXXXXX]
       headers:
         User-Agent: '{request.headers.user-agent}'
         X-Forwarded-For: '{request.headers.cf-connecting-ip}'
