@@ -187,7 +187,7 @@ The `request` options only apply to destinations outside Craft Cloud.
 
 #### Headers
 
-`request.headers` maps header names to templates. Templates use the same placeholders as `destination`, plus two objects that only header templates can read:
+`request.headers` maps header names to values. Values are parsed as templates, using the same placeholders as `destination`, plus two objects that only header templates can read:
 
 - `request.cookies`: The visitor’s cookies, by name, with the raw values the browser sent. Put names that contain dots in brackets: `{request.cookies["app.id"]}`.
 - `request.cf`: [Request data from Cloudflare](https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties), such as `country`, `regionCode`, and `city`.
