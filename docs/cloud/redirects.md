@@ -155,7 +155,7 @@ These are response headers, sent back to the browser. To change the request sent
 
 ### Request Headers and Cookies
 
-When a rule’s `destination` is outside Craft Cloud (anything other than our CDN or a domain that points to Craft Cloud), the gateway forwards only these headers from the visitor’s request:
+When a rule’s `destination` is anything other than our CDN or one of the environment’s own [domains](domains.md), the gateway forwards only these headers from the visitor’s request:
 
 - `Content-Type`, `Content-Encoding`, and `Content-Language`
 - `Range`
@@ -179,7 +179,7 @@ rewrites:
         X-Forwarded-Region: '{request.cf.regionCode}'
 ```
 
-The `request` options only apply to destinations outside Craft Cloud. The gateway doesn’t cache responses for rules that use them, and returns the destination’s redirects to the browser instead of following them.
+The `request` options only apply to these destinations. The gateway doesn’t cache responses for rules that use them, and returns the destination’s redirects to the browser instead of following them.
 
 #### Cookies
 
