@@ -39,7 +39,7 @@ Combined with diagnostic headers, you can narrow down the source:
 | `400/403/413` | `x-gateway-flow: /origin/reject` | Detected invalid or malicious request. |
 | `401` | `x-gateway-http-signature: unverified` | The signature was invalid or expired. |
 | `404` | `x-gateway-flow: /` | Hostname did not match a Craft Cloud environment. |
-| `429/503` | `Retry-After: <date|seconds>` | Automate retry, honoring `Retry-After`. |
+| `429/503` | `Retry-After: <date/seconds>` | Automate retry, honoring `Retry-After`. |
 | `500/502` | No `x-gateway-flow: /origin/fetch` | A gateway error occurred; contact support if it persists. |
 | `504` | `x-gateway-flow: /origin/fetch/error` | The origin exceeded the [request duration limit](quotas.md#requests-responses). |
 | `5xx` | No `x-gateway-flow` | The error occurred before the gateway, either in the `craft.cloud` zone or a parent Cloudflare zone. |
