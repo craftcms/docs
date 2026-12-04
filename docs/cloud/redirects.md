@@ -192,8 +192,6 @@ The `request` options only apply to destinations outside Craft Cloud.
 - `request.cookies`: The visitor’s cookies, by name, with the raw values the browser sent. Put names that contain dots in brackets: `{request.cookies["app.id"]}`.
 - `request.cf`: [Request data from Cloudflare](https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties), such as `country`, `regionCode`, and `city`.
 
-A `destination` can’t use either object, because a third party can plant a cookie in a visitor’s browser.
-
 A configured header replaces a default header with the same name. If a template renders an empty string (for example, because its placeholder doesn’t exist), the gateway removes the header. If a placeholder resolves to an object, like `{request.cf}`, the gateway drops the header.
 
 To send a literal brace, escape it as `\{` or `\}`:
