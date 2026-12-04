@@ -185,8 +185,6 @@ The `request` options only apply to destinations outside Craft Cloud.
 
 `request.cookies` is a list of cookie names. The gateway sends each one with the raw value the visitor’s browser sent. It leaves out cookies the browser didn’t send, and cookies with a name or value that isn’t valid in a `Cookie` header.
 
-This is the only way to forward cookies. You can’t set `Cookie` in `request.headers`.
-
 #### Headers
 
 `request.headers` maps header names to templates. Templates use the same placeholders as `destination`, plus two objects that only header templates can read:
