@@ -168,8 +168,8 @@ This example proxies a Google tag gateway path through your own domain, and forw
 ```yml
 rewrites:
   - pattern:
-      pathname: '/dfe9{/*}?'
-    destination: 'https://G-XXXXXXX.fps.goog/dfe9/{matches.pathname.groups.0}{request.url.search}'
+      pathname: '/abc123{/*}?'
+    destination: 'https://G-XXXXXXX.fps.goog/abc123/{matches.pathname.groups.0}{request.url.search}'
     request:
       cookies: [_ga, _ga_XXXXXXX, FPID, FPLC]
       headers:
