@@ -161,7 +161,9 @@ When a rule’s `destination` is outside Craft Cloud (anything other than our CD
 - `Range`
 - `If-Match`, `If-None-Match`, `If-Modified-Since`, `If-Unmodified-Since`, and `If-Range`
 
-Cookies, `Authorization`, `Referer`, `Origin`, `Accept`, `Accept-Language`, `User-Agent`, the visitor’s IP address, and all other headers stay behind. To send more, add a `request` key to the rule. This example proxies a Google tag gateway path through your own domain, and forwards the Google Analytics cookies plus the visitor’s user agent, IP address, and location:
+To send other request headers, add a `request` key to the rule.
+
+This example proxies a Google tag gateway path through your own domain, and forwards the Google Analytics cookies plus the visitor’s user agent, IP address, and location:
 
 ```yml
 rewrites:
