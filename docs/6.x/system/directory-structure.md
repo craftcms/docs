@@ -28,7 +28,7 @@ You may see a `cache/` directory in here, as well: everything in there is ignore
 
 ### `config/`
 
-All of your project’s static [configuration](../configure.md#where-configuration-happens) files live here.
+All of your project’s [configuration](../configure.md#where-configuration-happens) files live here.
 Craft-specific config files (including `license.key`) are in a `craft/` subdirectory; anything you see at the top level (like `config/filesystems.php`) is owned by Laravel.
 
 Your [`.env` file](#env) is typically located in the project root!
