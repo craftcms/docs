@@ -11,7 +11,7 @@ While some conventions are similar, Laravel’s opinionated paths (i.e. `Listene
 
 ## Plugin Base Class
 
-Craft needs to be able to locate your base class.
+Craft needs to be able to locate your [base class](provider.md).
 If you’ve named it something other than `Plugin.php` in your auto-loading root, you must define either `extra.class` _or_ use the standard Laravel [provider registration](laravel:packages#package-discovery):
 
 ```js
