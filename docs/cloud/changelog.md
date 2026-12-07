@@ -219,7 +219,7 @@ For changes to the extension alone, see its [changelog on GitHub](https://github
 
 ## 2025-03-14
 - Released version 2.12.0 and 1.67.0 of the Cloud extension.
-  - Fixed a bug where replacing an asset would not trigger cache invalidation if they had duplicate file names.
+  - Fixed a bug where replacing an asset would not trigger cache invalidation if they had duplicate filenames.
 
 ## 2025-03-05
 - Released version 1.15.0 of the Cloud Gateway Worker.
@@ -283,7 +283,7 @@ For changes to the extension alone, see its [changelog on GitHub](https://github
 - You can now view how much asset storage each environment is using under your project’s billing page.
 
 ## 2024-05-10
-- Added a “Repository status” refresh button that checks the health of your Github integration with Craft Cloud.
+- Added a “Repository status” refresh button that checks the health of your GitHub integration with Craft Cloud.
 - You can now create environment variables with no values.
 
 ## 2024-05-03
