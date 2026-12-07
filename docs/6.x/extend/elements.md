@@ -1,6 +1,9 @@
 # Element Types
 
+::: warning
 This page is under development!
+:::
+
 Custom element type APIs have changed a bit in Craft 6.x, but retain basically the same functionality.
 
 <!-- more -->
@@ -64,8 +67,6 @@ Most usages are satisfied by implementing `refHandle()`, `displayName()`, and `p
 Built-in and custom element types typically have a way to manage their field layout via the control panel.
 You are not required to provide this to Eloquent elements; instead, you may define the layout programmatically—essentially skipping the storage and project config serialization steps for one that is built in-memory.
 
-Unlike the 
-
 ```php
 
 ```
@@ -116,11 +117,16 @@ public function getFieldLayout(): ?FieldLayout
 
 In this case, you must provide some way for an administrator to create and update the field layout.
 
-&rarr; 5.x includes instructions for this; the process is the same, but APIs have been relocated. Controller &rarr; Assemble from POST &rarr; Save to PC; handle PC events on the other side.
+&rarr; 5.x includes instructions for this; the process is the same, but APIs have been relocated.
+Controller &rarr; Assemble from POST &rarr; Save to PC; handle PC events on the other side.
 
 ## Indexes
 
+…
+
 ## Queries
+
+…
 
 ## Conditions
 
