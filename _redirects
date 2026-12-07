@@ -25,6 +25,8 @@
 /docs/5.x/customers.html /docs/5.x/system/customers.html
 /docs/6.x/extend/introduction.html /docs/6.x/extend/index.html
 
+/docs/cloud/redirects.html /docs/cloud/routing.html
+
 /docs/commerce/3.x/adding-to-and-updating-the-cart.html /docs/commerce/3.x/orders-carts.html#adding-items-to-a-cart
 /docs/commerce/3.x/adjusters.html /docs/commerce/3.x/extend/adjusters.html
 /docs/commerce/3.x/cart.html /docs/commerce/3.x/orders-carts.html#carts
