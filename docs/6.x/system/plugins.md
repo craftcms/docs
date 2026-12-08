@@ -87,7 +87,7 @@ The command is actually two steps (but combined into one, for convenience):
     composer require craftcms/commerce -w
     ```
 
-2. Use [Craft’s CLI](../reference/cli.md#plugin-install) to install the plugin by its **handle**, and run any migrations:
+2. Use [Craft’s CLI](../reference/cli-api.md#plugin-install) to install the plugin by its **handle**, and run any migrations:
 
     ```bash
     php craft plugin:install commerce

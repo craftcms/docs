@@ -88,7 +88,7 @@ Craft automatically generates a random 32-character access token, which can be c
 Regenerate and save a token to revoke access to existing clients.
 
 Tokens are similar to [user groups](../system/user-management.md#user-groups) in the way they grant access to system resources, so only admins are allowed to create and modify them.
-Tokens can also be created via the CLI, with the [`graphql/create-token` command](../reference/cli.md#graphql-create-token).
+Tokens can also be created via the CLI, with the [`graphql/create-token` command](../reference/cli-api.md#graphql-create-token).
 To find a schema’s UUID (required by this command), run `graphql/list-schemas`.
 
 While [schemas](#define-your-schemas) are tracked in [project config](../system/project-config.md), tokens are only stored in the database and must be created in each environment.

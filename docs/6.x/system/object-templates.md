@@ -13,7 +13,7 @@ Some examples of object templates in use are:
 - [Section](../reference/element-types/entries.md#sections) URI formats;
 - Values sent to controllers via a [`redirectInput()`](../reference/twig/functions.md#redirectinput) function;
 - The [`group()` filter](../reference/twig/filters.md#group) in Twig;
-- Console commands that [re-save elements](../reference/cli.md#resave);
+- Console commands that [re-save elements](../reference/cli-api.md#resave);
 - Translation keys for fields;
 - Some condition rules stored in project config;
 
@@ -38,7 +38,7 @@ There are two features in place, though, to help avoid common problems with URIs
 - If a component is updated via project config in a way that _could_ change URIs of the elements it governs, Craft re-saves those elements. An example of this would be the URI format for a section in a given site; only elements in sites that actually changed, rather than every entry in the section.
 
 ::: tip
-Craft’s [`resave/*` commands](../reference/cli.md#resave) can be run on an entire section, category group, or other slice of your elements to re-render their URIs, if you believe a change has caused them to become stale.
+Craft’s [`resave/*` commands](../reference/cli-api.md#resave) can be run on an entire section, category group, or other slice of your elements to re-render their URIs, if you believe a change has caused them to become stale.
 You must run this command in each environment the change is made!
 :::
 

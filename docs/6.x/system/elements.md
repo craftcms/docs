@@ -129,7 +129,7 @@ Avoid using generated field references inside one another—within a single save
 ::: warning
 Field values are only refreshed when the element itself is saved, so references to _other_ elements’ content in a template may become stale.
 
-If you need to keep generated fields fresh, use one of the [`resave/*` commands](../reference/cli.md#resave) to periodically re-render their values.
+If you need to keep generated fields fresh, use one of the [`resave/*` commands](../reference/cli-api.md#resave) to periodically re-render their values.
 It may be more reliable and economical to continue rendering simple values in regular templates, rather than pre-generating them.
 As an example, there won’t often be a benefit to storing a primary author’s registration date on an entry (`{author.dateCreated|date}`), when the dynamic value is already accessible via a single element query (`{{ entry.author.dateCreated|date }}`).
 :::

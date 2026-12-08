@@ -13,7 +13,7 @@ This can be useful for automating tasks with `cron`, running actions in a [deplo
 If you installed Craft using our [quick-start guide](../install.md), you’ve already used the CLI!
 
 The Craft CLI executable typically lives at the root of your project (as [a file named `craft`](directory-structure.md#craft)) and requires a compatible PHP installation to run.
-You can view a [list of available commands](../reference/cli.md) in the **Reference** section.
+You can view a [list of available commands](../reference/cli-api.md) in the **Reference** section.
 
 ::: tip
 The version of PHP that handles HTTP requests may not be the same as the one that is available directly in your terminal.
@@ -51,7 +51,7 @@ Available commands:
 
 You can also run `php craft help <command-name>` to learn more about a command and whatever parameters and options it may accept.
 
-<See path="../reference/cli.md" label="Console Commands Reference" description="Explore Craft’s CLI API" />
+<See path="../reference/cli-api.md" label="Console Commands Reference" description="Explore Craft’s CLI API" />
 
 ::: tip
 See the [Console Commands](../extend/commands.md) page in the _Extending Craft_ section to learn about adding your own console commands.

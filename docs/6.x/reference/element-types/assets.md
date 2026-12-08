@@ -82,7 +82,7 @@ We strongly recommend adding the native attribute to your volumes’ field layou
 <See path="../../development/accessibility.md" label="Authoring alternative text" description="Learn more about setting up a smart alternative text authoring experience." />
 
 ::: tip
-Do you have existing `alt` text stored in a different field? You can migrate it to the native attribute with the [`resave/assets` command](../cli.md#resave):
+Do you have existing `alt` text stored in a different field? You can migrate it to the native attribute with the [`resave/assets` command](../cli-api.md#resave):
 
 ```bash
 php craft resave/assets --set alt --to myAltTextField --if-empty
@@ -155,7 +155,7 @@ Images in the AVIF, HEIC, WebP, BMP, and [JPEG XL](../../development/image-trans
 ## Updating Asset Indexes
 
 If any files are ever added, modified, or deleted outside of Craft (such as over FTP), you’ll need to tell Craft to update its indexes for the volume.
-You can do that from <Journey path="Utilities, Asset Indexes" />, or using the [`index-assets` commands](../cli.md#index-assets):
+You can do that from <Journey path="Utilities, Asset Indexes" />, or using the [`index-assets` commands](../cli-api.md#index-assets):
 
 ```bash
 # Re-index all volumes:

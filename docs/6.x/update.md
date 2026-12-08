@@ -34,7 +34,7 @@ After Craft successfully installs the updates, it will run any new migrations.
 
 ### Craft CLI
 
-The [`update` console command](reference/cli.md#update) can be used to update Craft and plugins.
+The [`update` console command](reference/cli-api.md#update) can be used to update Craft and plugins.
 
 To see available updates, navigate to a Craft project directory in your terminal and run this command:
 

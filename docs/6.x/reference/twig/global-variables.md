@@ -360,7 +360,7 @@ Your [single section](../element-types/entries.md#singles) entries can also be l
 ```
 
 ::: tip
-When you convert a global set to a single using the [`entrify/global-set` command](../cli.md#entrify-global-set), template references should remain compatible, so long as <config5:preloadSingles> is enabled.
+When you convert a global set to a single using the [`entrify/global-set` command](../cli-api.md#entrify-global-set), template references should remain compatible, so long as <config5:preloadSingles> is enabled.
 :::
 
 ### Other Elements
