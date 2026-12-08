@@ -6,8 +6,7 @@ A ton of new features have landed in Craft 6.0.
 
 ## Control Panel
 
-The control panel has been complete rebuilt on Inertia.
-
+The control panel has been completely rebuilt on Inertia.
 
 ## Elements + Content
 
@@ -18,7 +17,11 @@ The control panel has been complete rebuilt on Inertia.
 
 ### Releases
 
+&rarr; [Read](system/releases.md)
+
 ### Workflows
+
+&rarr; [Read](system/workflows.md)
 
 - Require approval before changes go live
 - One built-in "user" step
@@ -35,7 +38,11 @@ The control panel has been complete rebuilt on Inertia.
 
 ### Importing
 
+…
+
 ### Sidebar Tabs
+
+…
 
 ### Asset Improvements
 
@@ -44,13 +51,7 @@ The control panel has been complete rebuilt on Inertia.
 
 ## AI
 
-### Principles
-
-### Capabilities + Connections
-
-### MCP
-
-### “Ask”
+&rarr; [Read](system/ai.md)
 
 ## Requirements + Support
 
