@@ -76,7 +76,7 @@ Some element types ([assets](../reference/element-types/assets.md), for instance
 
 ## Parsing Reference Tags
 
-You can parse any string for reference tags in your templates using the [parseRefs](reference/twig/filters.md#parserefs) filter:
+You can parse any string for reference tags in your templates using the [parseRefs](../reference/twig/filters.md#parserefs) filter:
 
 ```twig
 {{ entry.body|parseRefs|raw }}
