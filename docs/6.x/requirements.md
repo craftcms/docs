@@ -4,7 +4,8 @@ description: Craft requires PHP 8.5 and a MySQL or Postgres database.
 
 # Requirements
 
-Craft is a PHP application that uses a relational database for content storage. It will run on most modern hosting environments, and can be configured to take advantage of all kinds of advanced infrastructure.
+Craft is a PHP application that uses a relational database for content storage.
+It will run on most modern hosting environments, and can be configured to take advantage of all kinds of advanced infrastructure.
 
 <!-- more -->
 
@@ -50,6 +51,7 @@ We will make a determination about official support as we approach a general rel
 - [BCMath](https://www.php.net/manual/en/book.bc.php)
 - [ctype](https://secure.php.net/manual/en/book.ctype.php)
 - [cURL](http://php.net/manual/en/book.curl.php)
+- [DOM](http://php.net/manual/en/book.dom.php)
 - [GD](http://php.net/manual/en/book.image.php)
 - [iconv](http://php.net/manual/en/book.iconv.php)
 - [Intl](http://php.net/manual/en/book.intl.php)
@@ -63,13 +65,14 @@ We will make a determination about official support as we approach a general rel
 - [Sodium](https://php.net/manual/en/book.sodium.php)
 - [SPL](http://php.net/manual/en/book.spl.php)
 - [Zip](http://php.net/manual/en/book.zip.php)
-- [DOM](http://php.net/manual/en/book.dom.php)
+
+Some Laravel features may require [additional extensions](laravel:deployment#laravel-php-requirements).
 
 ::: tip
-We recommend [ImageMagick](http://php.net/manual/en/book.imagick.php) over GD for expanded [image handling options](/5.x/development/image-transforms.md).
+We recommend [ImageMagick](http://php.net/manual/en/book.imagick.php) over GD for expanded [image handling options](development/image-transforms.md).
 
 When multiple image drivers are available on your platform, Craft prefers ImageMagick.
-You can explicitly select a driver with the <config5:imageDriver> setting.
+You can explicitly select a driver with the `imageDriver` config setting.
 :::
 
 ## Optional PHP Methods and Configurations
@@ -83,17 +86,18 @@ Some shared hosting environments disable common PHP methods and configurations t
 
 ## File Permissions
 
-For Craft to run properly, PHP needs to be able to write to the following files and folders at all times:
+For Craft to run properly, PHP needs to be able to write to the following files and folders:
 
 - `storage/*`
-- `config/license.key`
-- `public/cpresources/*`
+- `config/craft/license.key`
+- `public/vendor/*`
 
-Additionally, during [setup](kb:first-time-setup) or when [updating](/5.x/update.md) or installing [plugins](/5.x/system/plugins.md) via the [control panel](/5.x/system/control-panel.md) or [CLI](/5.x/system/cli.md), Craft may touch these files:
+Additionally, during [setup](kb:first-time-setup) or when [updating](update.md) or installing [plugins](system/plugins.md) via the [control panel](system/control-panel.md) or [CLI](system/cli.md), Craft (or Laravel) may touch these files:
 
 - `.env`
 - `config/craft/project/*`
 - `composer.json` and `composer.lock`
+- `bootstrap/cache/*`
 - `vendor/*`
 
 The exact permissions depend on the relationship between the system user that PHP runs as and the owner of the folders and files:
@@ -102,7 +106,8 @@ The exact permissions depend on the relationship between the system user that PH
 - If they’re in the same group, use `774` (`rwxrwxr--`).
 - If neither of the above options describe your setup, something may have been misconfigured. Reach out to your system administrator for support.
 
-Specifics may vary from platform to platform or host to host! Consult your development or hosting environment’s documentation for more information.
+Specifics may vary from platform to platform or host to host!
+Consult your development or hosting environment’s documentation for more information.
 
 ::: danger
 **Never** set permissions to `777` in a shared environment or on a live site, and **never** run your HTTP server (or PHP) as `root`.
