@@ -1171,6 +1171,7 @@ Possible values include:
 | `1000` | with a size of 1,000 bytes (1KB).
 | `'< 1000000'` | with a size of less than 1,000,000 bytes (1MB).
 | `['>= 1000', '< 1000000']` | with a size between 1KB and 1MB.
+| `['or', ['and', '>= 500', '< 1500'], ['and', '>= 2500', '< 3500']]` | with a size between 500 and 1,499 bytes, or 2,500 and 3,499 bytes.
 
 
 

@@ -1022,6 +1022,8 @@ Defined by
 
 List of headers where proxies store the real client IP.
 
+These headers are only read for requests that come from a host listed in <config5:trustedHosts>.
+
 See [yii\web\Request::$ipHeaders](https://www.yiiframework.com/doc/api/2.0/yii-web-request#$ipHeaders-detail) for more details.
 
 If not set, the default [craft\web\Request::$ipHeaders](https://docs.craftcms.com/api/v5/craft-web-request.html#property-ipheaders) value will be used.
