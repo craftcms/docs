@@ -571,7 +571,7 @@ Deletes custom fields.
 <h4 id="fields-delete-parameters" class="command-subheading">Parameters</h4>
 
 handles
-:  ...$handles
+: 
 
 
 
@@ -586,7 +586,7 @@ Merges custom fields together.
 <h4 id="fields-merge-parameters" class="command-subheading">Parameters</h4>
 
 handles
-:  ...$handles
+: 
 
 
 
