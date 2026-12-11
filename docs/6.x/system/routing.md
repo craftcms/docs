@@ -254,7 +254,9 @@ When an error is encountered, Craft looks in your `resources/views/errors/` dire
 1. A template named `offline.twig` (for 503 errors);
 1. A generic template named `error.twig`;
 
-Localized errors templates are also honored, so `resources/views/siteHandle/errors/*` is scanned before `resources/views/errors/*`.
+Anything other than an `HttpException` is converted into a 500-level `HttpException` before resolving and rendering an error template.
+
+Localized error templates are also honored, so `resources/views/siteHandle/errors/*` is scanned before `resources/views/errors/*`.
 Unlike earlier versions of Craft, the location of error templates cannot be customized.
 
 If Craft finds a matching error template, it’s rendered with the following variables:
@@ -266,7 +268,6 @@ If Craft finds a matching error template, it’s rendered with the following var
 - `statusCode` — error’s HTTP status code
 - `exception` — An `HttpException` that represents the error.
 
-Anything other than an `HttpException` is converted into a 500-level `HttpException` before rendering an error template.
 Craft also unpacks the original exception’s public properties into template variables.
 
 ::: tip
@@ -277,12 +278,12 @@ Logged-in administrators can also enable **Show full exception views when Dev Mo
 :::
 
 If Craft _can’t_ find an appropriate template, it renders the built-in front-end error template.
-This view can be customized via CSS using the `systemTemplateCss` config setting. 
+This view can be customized via CSS using the `cp.systemTemplateCss` config setting.
 Full reference for the CSS variables used on this page are [available in the source](repo:craftcms/cms/blob/6.x/packages/craftcms-legacy/theme/src/fe.css).
 
 ### Redirection
 
-Craft also supports a `redirects.php` config file that can contain any number of rules.
+Craft also supports a `config/craft/redirects.php` config file that can contain any number of rules.
 Redirects are only evaluated after Craft decides it can’t serve the request and begins handling the HTTP exception.
 
 Each item in the returned array is a “rule,” and rules are evaluated from top to bottom. The simplest rule is a case-insensitive mapping from one path to another:
