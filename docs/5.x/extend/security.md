@@ -278,7 +278,7 @@ Benefits of a CVE include:
 - **Control of the narrative.** When you request the CVE yourself, your advisory is the authoritative description. Otherwise, a reporter may request one from another authority, with their own description and severity.
 
 Remember that a CVE is a tracking number, not a mark against your plugin.
- 
----
+
+### You got this
 
 Handling a security report well is mostly a matter of preparation. If your policy is published, private reporting is enabled, and you already know how you’ll fix and disclose an issue, a report becomes routine work rather than a scramble. The goal at every step is the same, though. To get a verified fix into users’ hands before attackers can use the vulnerability, and give site owners clear, accurate information so they can decide how quickly to act. Every report you handle carefully helps keep the whole Craft ecosystem safer and more trustworthy. If a report turns out to involve Craft itself rather than your plugin, send it to us through the [Craft CMS security policy](https://github.com/craftcms/cms/security/policy) so we can work on it together.
