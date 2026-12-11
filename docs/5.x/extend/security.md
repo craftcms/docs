@@ -1,9 +1,4 @@
----
-description: Receive, fix, and disclose security vulnerabilities in your plugin.
-sidebarDepth: 2
----
-
-# Handling Security Reports
+# Handling Security
 
 Someone will report a security vulnerability in your plugin. It’s not a question of “if”, but “when”, and you should be prepared to deal with it.
 
