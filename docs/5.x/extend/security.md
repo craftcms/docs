@@ -2,7 +2,7 @@
 
 Someone will report a security vulnerability in your plugin. It’s not a question of “if”, but “when”, and you should be prepared to deal with it.
 
-This covers the process we recommend, from publishing a security policy through public disclosure. It’s modeled on the way we handle reports for Craft and its first-party plugins, so the [Craft CMS security policy](https://github.com/craftcms/cms/security/policy) is a good companion reference. But you might adjust some of these for your specific needs and requirements.
+This covers the process we recommend, from publishing a security policy through public disclosure. It’s modeled on the way we handle reports for Craft and its first-party plugins, so the [Craft CMS security policy](https://github.com/craftcms/cms/security/policy) is a good companion reference. But you might adjust some of these to suit your specific needs.
 
 ::: tip
 GitHub Security Advisories (GHSAs) are central to this process. [Craft Console](https://console.craftcms.com) treats your published GHSAs as the source of truth for your plugin’s known vulnerabilities, and they also feed the advisory databases that PHP developers rely on, like Packagist and `composer audit`.
@@ -43,7 +43,7 @@ Please do not report security vulnerabilities in public issues.
 Instead, use GitHub’s [private vulnerability reporting](https://github.com/acme/craft-widgets/security/advisories/new)
 to send us a report. Include the plugin version, a description of the impact, and steps to reproduce the issue.
  
-We’ll acknowledge your report within 3 business days, and keep you updated as we work on a fix.
+We’ll acknowledge your report within 3 business days and keep you updated as we work on a fix.
  
 ## Supported Versions
  
@@ -262,7 +262,7 @@ Because GHSAs are consumed by so many external services, getting your affected v
 
 ### Requesting a CVE
 
-A [CVE](https://www.cve.org/) is a unique, globally recognized identifier for a vulnerability. GitHub is a CVE Numbering Authority, so you can request one directly from your draft advisory by clicking **Request CVE**. Requesting a CVE doesn’t make your advisory public. GitHub reserves the identifier, and publishes the CVE record when you publish the advisory.
+A [CVE](https://www.cve.org/) is a unique, globally recognized identifier for a vulnerability. GitHub is a CVE Numbering Authority, so you can request one directly from your draft advisory by clicking **Request CVE**. Requesting a CVE doesn’t make your advisory public. GitHub reserves the identifier and publishes the CVE record when you publish the advisory.
 
 Things to consider when deciding whether to request a CVE:
 
@@ -285,4 +285,4 @@ Handling a security report well is mostly a matter of preparation. If your polic
 
 The goal at every step is the same, though. To get a verified fix into users’ hands before attackers can use the vulnerability, and give site owners clear, accurate information so they can decide how quickly to act.
 
-Every report you handle carefully helps keep the whole Craft ecosystem safer and more trustworthy. If a report turns out to involve Craft itself rather than your plugin, send it to us via https://craftcms.com/security or to security@craftcms.com so we can work on it together.
+Every report you handle carefully helps keep the whole Craft ecosystem safer and more trustworthy. If a report turns out to involve Craft itself rather than your plugin, send it to us via [https://craftcms.com/security](https://craftcms.com/security) or to security@craftcms.com so we can work on it together.
