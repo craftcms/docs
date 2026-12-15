@@ -29,7 +29,9 @@ To use an open source license:
 
 ## Registering your Plugin
 
-To register a plugin, it must be pushed to a public GitHub repository. Create a Craft Console account at [console.craftcms.com](https://console.craftcms.com) and connect it to your GitHub account. Then, [set up an organization](kb:craft-console-organizations) to represent you (or your business) in the Plugin Store; organizations also determine [how you get paid](#payouts).
+To register a plugin, it must be pushed to a public GitHub repository. Create a Craft Console account at [console.craftcms.com](https://console.craftcms.com), then [set up an organization](kb:craft-console-organizations) to represent you (or your business) in the Plugin Store; organizations also determine [how you get paid](#payouts).
+
+Next, go to your organization’s **Settings** → **Plugin Store** page, click **Install** under **Plugin Repositories**, and install the [Craft Plugin Store GitHub App](security.md#install-the-craft-plugin-store-github-app) on your plugin’s repository. That’s how Craft Console finds your repositories, and learns about new releases and security advisories.
 
 In your Console organization, navigate to **Plugin Store** &rarr; **Plugins** &rarr; **Add a plugin**, then search for and select a repository. Some details will be pre-populated for you (based on information [provided in the root `composer.json` file](plugin-guide.md#composerjson)), but you can make any desired changes to its description, screenshots, and other details, before submitting.
 
@@ -105,7 +107,7 @@ Once you’ve decided on a version, follow these steps:
 
 3. Once everything is good to go and committed to Git, [create a tag](https://git-scm.com/book/en/v2/Git-Basics-Tagging) named after the version number, optionally beginning with `v` (e.g. `v5.0.0` or `v5.0.0-beta.1`). Prefixing the tag name with `release-` is also allowed (e.g. `release-5.0.0` or `release-v5.0.0`).
 
-4. Push your latest commits and your new version tag to GitHub. The Plugin Store will automatically be notified about the release, and will start recording it. Changes typically show up in the Plugin Store within a minute or two.
+4. Push your latest commits and your new version tag to GitHub. The Craft Plugin Store GitHub App will notify the Plugin Store about the release, and it will start recording it. Changes typically show up in the Plugin Store within a minute or two.
 
 ### Automating GitHub Releases
 
@@ -141,7 +143,7 @@ That’s it! Going forward, whenever the Plugin Store is notified about new vers
 
 ## Changing the GitHub Repository URL
 
-You can change your plugin’s GitHub repository URL at any time. After you’ve done so, you will need to contact [support@craftcms.com](mailto:support@craftcms.com) to notify Pixel & Tonic of the change, so we can update your plugin’s listing with the new URL. Until the listing has been updated, new release tags won’t be picked up automatically by the Plugin Store.
+You can change your plugin’s GitHub repository URL at any time. After you’ve done so, you will need to contact [support@craftcms.com](mailto:support@craftcms.com) to notify Pixel & Tonic of the change, so we can update your plugin’s listing with the new URL. Until the listing has been updated, new release tags won’t be picked up automatically by the Plugin Store. If the repository moved to another GitHub account, install the Craft Plugin Store GitHub App on it there, too.
 
 ## Changing the Package Name
 
@@ -159,4 +161,5 @@ If you need to transfer ownership of your plugin to another developer, follow th
 1. Visit your plugin’s GitHub repository and click on its **Settings** tab.
 2. Scroll down to the bottom and press the **Transfer** button within the **Danger Zone** section, and submit the transfer form. 
 3. The new developer will likely want to [change the package name](#changing-the-package-name) at this point. Once they’ve done so, remember to mark the old package name as abandoned.
-4. Have the new developer contact [support@craftcms.com](mailto:support@craftcms.com) to notify Pixel & Tonic of the change, so we can transfer the plugin to their Craft Console account and update its repository URL and package name.
+4. Have the new developer install the Craft Plugin Store GitHub App on the repository, from their Craft Console organization’s **Settings** → **Plugin Store** page.
+5. Have the new developer contact [support@craftcms.com](mailto:support@craftcms.com) to notify Pixel & Tonic of the change, so we can transfer the plugin to their Craft Console account and update its repository URL and package name.
