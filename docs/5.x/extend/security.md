@@ -267,7 +267,7 @@ These details appear wherever Craft Console reports security advisories, includi
 
 If the advisory is critical, Craft Console also marks its patched releases as critical updates, and emails people who’ve opted into critical advisory notifications.
 
-The advisory’s title is shown publicly, so keep it as neutral as the rest of the release. “SQL injection in widget settings” is fine; “SQL injection via the `handle` param of `widgets/save`” gives too much away.
+The advisory’s title is shown publicly, so keep it relatively vague. “SQL injection in widget settings” is fine; “SQL injection via the `handle` param of `widgets/save`” gives too much away.
 
 If you close a draft advisory, Craft Console stops showing it.
 
