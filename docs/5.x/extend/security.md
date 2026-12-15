@@ -5,7 +5,7 @@ Someone will report a security vulnerability in your plugin. It’s not a questi
 This covers the process we recommend, from publishing a security policy through public disclosure. It’s modeled on the way we handle reports for Craft and its first-party plugins, so the [Craft CMS security policy](https://github.com/craftcms/cms/security/policy) is a good companion reference. But you might adjust some of these to suit your specific needs.
 
 ::: tip
-GitHub Security Advisories (GHSAs) are central to this process. [Craft Console](https://console.craftcms.com) treats your published GHSAs as the source of truth for your plugin’s known vulnerabilities, and they also feed the advisory databases that PHP developers rely on, like Packagist and `composer audit`.
+GitHub Security Advisories (GHSAs) are central to this process. [Craft Console](https://console.craftcms.com) treats your GHSAs as the source of truth for your plugin’s known vulnerabilities, and published GHSAs also feed the advisory databases that PHP developers rely on, like Packagist and `composer audit`.
 :::
 
 ## Publish a Security Policy
@@ -90,6 +90,21 @@ This adds a **Report a vulnerability** button to the repository’s **Security**
 
 ::: warning
 GitHub notifies maintainers of new reports only if they’re watching the repository or subscribed to security alerts. Make sure whoever is responsible for security has notifications turned on!
+:::
+
+### Install the Craft Plugin Store GitHub App
+
+The **Craft Plugin Store** GitHub App is how Craft Console learns about your plugin’s releases and security advisories. To install it, go to your organization’s **Settings** → **Plugin Store** page in Craft Console, and click **Install** under **Plugin Repositories**. Then choose the repositories it should have access to on GitHub.
+
+The app asks for read-only access to your repositories’ metadata, contents, and security advisories. With it, Craft Console can:
+
+- Import new releases as soon as you push their tags.
+- Read your draft advisories, so it can tell Craft users about a vulnerability as soon as its fix is released, rather than waiting until the advisory is published. (See [Draft Advisories in Craft Console](#draft-advisories-in-craft-console).)
+
+Without the app, Craft Console only sees published advisories.
+
+::: tip
+If your plugins were submitted through the older **GitHub (legacy)** connection, Craft Console removes the webhook that connection added to each repository once the app has access to it. You can disconnect the legacy connection after that.
 :::
 
 ## Triage the Report
@@ -222,6 +237,8 @@ When your fix is ready, merge it into your public repository, tag your releases,
 
 In your [changelog](changelogs-and-updates.md), note each fix along with its severity and GHSA ID. Link the severity to the definitions in your own security policy, but leave the GHSA ID **unlinked** for now. The advisory is still a draft, so a link would lead to a 404 page.
 
+Mentioning the GHSA ID also tells Craft Console it can share some details about the draft advisory with Craft users. (See [Draft Advisories in Craft Console](#draft-advisories-in-craft-console).)
+
 ```markdown
 ## 2.4.3 - 2026-01-12
  
@@ -231,12 +248,37 @@ In your [changelog](changelogs-and-updates.md), note each fix along with its sev
 - Fixed a [moderate-severity](https://github.com/acme/craft-widgets/security/policy#severity--remediation) XSS vulnerability. (GHSA-7fqm-fjh5-w782)
 ```
 
+### Draft Advisories in Craft Console
+
+If the [Craft Plugin Store GitHub App](#install-the-craft-plugin-store-github-app) is installed on your repository, Craft Console checks its advisories, including drafts, every 15 minutes and whenever you publish a GitHub release.
+
+Craft Console keeps draft advisories to itself until one of their patched releases’ notes in your changelog mentions their GHSA ID. Once that happens, it treats the mention as your go-ahead to share some details about it with Craft users, even though the advisory is still a draft.
+
+| Shown | Not shown |
+| ----- | --------- |
+| GHSA ID (unlinked) | Description |
+| Title | CVE ID |
+| Severity | CWEs |
+| Affected versions | |
+| Patched versions | |
+
+These details appear wherever Craft Console reports security advisories, including:
+
+- Plugin changelogs on the [Plugin Store](https://plugins.craftcms.com) website and in the control panel
+- Security notices on the Craft Console Dashboard, and on license and Craft Cloud project pages
+
+If the advisory is critical, Craft Console also marks its patched releases as critical updates, and emails people who’ve opted into critical advisory notifications.
+
+The advisory’s title is shown publicly, so keep it as neutral as the rest of the release. “SQL injection in widget settings” is fine; “SQL injection via the `handle` param of `widgets/save`” gives too much away.
+
+If you close a draft advisory, Craft Console stops showing it.
+
 ## Disclose the Vulnerability
 
 Once the disclosure window defined in your policy has passed (Craft uses 30 days after the release that contains the fix), it’s time to make the details public:
 
 1. If you’ve decided you need one, request a CVE (see [below](#requesting-a-cve)).
-1. Publish the advisory from its GitHub page.
+1. Publish the advisory from its GitHub page. Craft Console will start linking to it, and show its full details.
 1. Update your changelog so the GHSA IDs link to the published advisories:
 
     ```markdown
@@ -249,7 +291,7 @@ The disclosure window gives site owners time to update before details are public
 
 Publishing a repository advisory adds it to the [GitHub Advisory Database](https://github.com/advisories). From there, it reaches:
 
-- **Craft Console**, which uses your published advisories as the source of truth for your plugin’s known vulnerabilities
+- **Craft Console**, which uses your published advisories (and [disclosed drafts](#draft-advisories-in-craft-console)) as the source of truth for your plugin’s known vulnerabilities
 - **Packagist**, which imports advisories from the GitHub Advisory Database (alongside the community-maintained [FriendsOfPHP database](https://github.com/FriendsOfPHP/security-advisories)) and serves them through its [security advisories API](https://packagist.org/security-advisories)
 - **Composer**, which uses that API to report vulnerable packages with `composer audit`
 - **Dependabot**, which alerts projects that depend on an affected version
