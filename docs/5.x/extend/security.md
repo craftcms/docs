@@ -94,14 +94,12 @@ GitHub notifies maintainers of new reports only if they’re watching the reposi
 
 ### Install the Craft Plugin Store GitHub App
 
-The **Craft Plugin Store** GitHub App is how Craft Console learns about your plugin’s releases and security advisories. To install it, go to your organization’s **Settings** → **Plugin Store** page in Craft Console, and click **Install** under **Plugin Repositories**. Then choose the repositories it should have access to on GitHub.
+Craft Console connects to your plugins’ repositories through the **Craft Plugin Store** GitHub App. It’s how Craft Console learns about your plugin’s releases and security advisories, and how it lists your repositories when you submit a new plugin. To install it, go to your organization’s **Settings** → **Plugin Store** page in Craft Console, and click **Install** under **Plugin Repositories**. Then choose the repositories it should have access to on GitHub.
 
 The app asks for read-only access to your repositories’ metadata, contents, and security advisories. With it, Craft Console can:
 
 - Import new releases as soon as you push their tags.
 - Read your draft advisories, so it can tell Craft users about a vulnerability as soon as its fix is released, rather than waiting until the advisory is published. (See [Draft Advisories in Craft Console](#draft-advisories-in-craft-console).)
-
-Without the app, Craft Console only sees published advisories.
 
 ::: tip
 If your plugins were submitted through the older **GitHub (legacy)** connection, Craft Console removes the webhook that connection added to each repository once the app has access to it. You can disconnect the legacy connection after that.
@@ -250,7 +248,7 @@ Mentioning the GHSA ID also tells Craft Console it can share some details about 
 
 ### Draft Advisories in Craft Console
 
-If the [Craft Plugin Store GitHub App](#install-the-craft-plugin-store-github-app) is installed on your repository, Craft Console checks its advisories, including drafts, every 15 minutes and whenever you publish a GitHub release.
+Through the [Craft Plugin Store GitHub App](#install-the-craft-plugin-store-github-app), Craft Console checks your repository’s advisories, including drafts, every 15 minutes and whenever you publish a GitHub release.
 
 Craft Console keeps draft advisories to itself until one of their patched releases’ notes in your changelog mentions their GHSA ID. Once that happens, it treats the mention as your go-ahead to share some details about it with Craft users, even though the advisory is still a draft.
 
