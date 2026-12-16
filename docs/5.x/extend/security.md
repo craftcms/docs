@@ -92,9 +92,9 @@ This adds a **Report a vulnerability** button to the repository’s **Security**
 GitHub notifies maintainers of new reports only if they’re watching the repository or subscribed to security alerts. Make sure whoever is responsible for security has notifications turned on!
 :::
 
-### Install the Craft Plugin Store GitHub App
+### Install the Craft Plugin Store GitHub app
 
-Craft Console connects to your plugins’ repositories through the **Craft Plugin Store** GitHub App. It’s how Craft Console learns about your plugin’s releases and security advisories, and how it lists your repositories when you submit a new plugin. To install it, go to your organization’s **Settings** → **Plugin Store** page in Craft Console, and click **Install** under **Plugin Repositories**. Then choose the repositories it should have access to on GitHub.
+Craft Console connects to your plugins’ repositories through the **Craft Plugin Store** GitHub app. It’s how Craft Console learns about your plugin’s releases and security advisories, and how it lists your repositories when you submit a new plugin. To install it, go to your organization’s **Settings** → **Plugin Store** page in Craft Console, and click **Install** under **Plugin Repositories**. Then choose the repositories it should have access to on GitHub.
 
 The app asks for read-only access to your repositories’ metadata, contents, and security advisories. With it, Craft Console can:
 
@@ -248,7 +248,7 @@ Mentioning the GHSA ID also tells Craft Console it can share some details about 
 
 ### Draft Advisories in Craft Console
 
-Through the [Craft Plugin Store GitHub App](#install-the-craft-plugin-store-github-app), Craft Console checks your repository’s advisories, including drafts, every 15 minutes and whenever you publish a GitHub release.
+Through the [Craft Plugin Store GitHub app](#install-the-craft-plugin-store-github-app), Craft Console checks your repository’s advisories, including drafts, every 15 minutes and whenever you publish a GitHub release.
 
 Craft Console keeps draft advisories to itself until one of their patched releases’ notes in your changelog mentions their GHSA ID. Once that happens, it treats the mention as your go-ahead to share some details about it with Craft users, even though the advisory is still a draft.
 
