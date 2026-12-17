@@ -96,9 +96,10 @@ GitHub notifies maintainers of new reports only if they’re watching the reposi
 
 Craft Console connects to your plugins’ repositories through the **Craft Plugin Store** GitHub app. It’s how Craft Console learns about your plugin’s releases and security advisories, and how it lists your repositories when you submit a new plugin. To install it, go to your organization’s **Settings** → **Plugin Store** page in Craft Console, and click **Install** under **Plugin Repositories**. Then choose the repositories it should have access to on GitHub.
 
-The app asks for read-only access to your repositories’ metadata, contents, and security advisories. With it, Craft Console can:
+The app asks for read access to your repositories’ metadata and security advisories, and read and write access to their contents. With it, Craft Console can:
 
 - Import new releases as soon as you push their tags.
+- Start your [Create Release workflow](plugin-store.md#automating-github-releases) once a release is imported. GitHub requires write access to contents for that. Craft Console doesn’t use it to change your repositories.
 - Read your draft advisories, so it can tell Craft users about a vulnerability as soon as its fix is released, rather than waiting until the advisory is published. (See [Draft Advisories in Craft Console](#draft-advisories-in-craft-console).)
 
 ::: tip
