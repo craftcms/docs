@@ -81,6 +81,10 @@ For the curious, here are the types of things you will find in `storage/runtime/
 - `compiled_templates/` — Compiled Twig templates. This is _not_ your main [views](#views) folder!
 - `temp/` — Other temporary files. The names and contents of files in here do not obey any convention—the assumption should be that they will be deleted or overwritten between requests.
 
+::: danger
+If you’ve set up OAuth, make sure `oauth-private.key` and `oauth-public.key` are excluded from version control!
+:::
+
 ### `vendor/`
 
 This is where all of your Composer dependencies go—including Craft and any plugins you’ve installed. This directory should _not_ be tracked in version control.

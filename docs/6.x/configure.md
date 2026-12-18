@@ -34,9 +34,9 @@ Paths in the table below are assumed to be in the `config/` directory, unless no
 | [General Configuration](#general) | `craft/general.php` | Global options that can affect the front-end, control panel, debugging, etc.
 | [Database Settings](#database) | `database.php` | Connection settings for your database.
 | [Custom Options](#custom-settings) | `craft/custom.php` | Arbitrary key-value storage for your own options.
-| [Routing](#url-rules) | `routes.php` | Custom HTTP routes.
-| [Redirection](system/routing.md#redirection) | `redirects.php` | Additional patterns for redirection.
-| [MCP](#mcp) | `mcp.php` | Options for Craft’s [MCP servers](system/mcp.md).
+| [Routing](#url-rules) | `routes/web.php` | Custom HTTP routes.
+| [Redirection](system/routing.md#redirection) | `craft/redirects.php` | Additional patterns for redirection.
+| [MCP](#mcp) | `craft/mcp.php` | Options for Craft’s [MCP servers](system/mcp.md).
 | [OAuth](#oauth) | `oauth.php` | Signing keys, token lifetimes, and redirect rules for Craft’s [OAuth server](system/oauth.md).
 | [Application Configuration](#application-configuration) | `app.php`, `app.web.php`, `app.console.php` | Overrides for the root application and any of its [Components](https://www.yiiframework.com/doc/guide/2.0/en/concept-components).
 | Plugin Settings | `{plugin-handle}.php`, or other custom files | Consult the plugin’s documentation for specifics.

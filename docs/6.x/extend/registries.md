@@ -258,6 +258,10 @@ MigrateCommand::registerMigrator(
 The handler must return the injected `Migrator` instance and define a `track`.
 Custom migration tracks run _after_ `craft` and plugins’ default tracks, but before `content` migrations.
 
+#### OAuth Resources
+
+Custom [OAuth resources](oauth.md) are added to `CraftCms\Cms\Auth\OAuthServer\OAuthResources`, as instances of `CraftCms\Cms\Auth\OAuthServer\OAuthResource`, and applied to routes with the `CraftCms\Cms\Auth\OAuthServer\Http\Middleware\AddOAuthChallenge` middleware and a corresponding [guard](oauth.md#guard).
+
 ### Lazy Resolution
 
 Subclasses of `CraftCms\Cms\Component\TypeRegistry` accept only _types_ (not instances) that implement the contract.
