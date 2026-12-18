@@ -70,24 +70,6 @@ This version can change between releases. As long as you’ve tagged a release d
 
 If your plugin is compatible with multiple major versions of Craft, we will honor version constraints that include the logical “or” operator (`||`), like `^4.8.1||^5.0.0`.
 
-### Link an Accessibility Statement
-
-An accessibility statement tells customers how well your plugin works for people who use assistive technology. It usually names the standard you test against (such as WCAG 2.2 AA), lists known issues, and says how to report a problem. See [Accessibility Audit’s statement](https://github.com/john-henry/craft-accessibility-audit/blob/craft-5/ACCESSIBILITY.md) for an example.
-
-Enter its URL in your plugin’s **Accessibility Statement URL** field in Craft Console. The field is optional. When you add a plugin, Craft Console fills it in from the first of these it finds:
-
-1. The `extra.accessibilityStatementUrl` property in [`composer.json`](plugin-guide.md#composerjson):
-
-   ```json
-   "extra": {
-     "accessibilityStatementUrl": "https://github.com/developer/repo/blob/main/ACCESSIBILITY.md"
-   }
-   ```
-
-2. A file in the repository’s root named `ACCESSIBILITY`, `ACCESSIBILITY-STATEMENT`, or `ACCESSIBILITY_STATEMENT`, with any extension (such as `ACCESSIBILITY.md`).
-
-The URL must load when you submit the plugin for approval. Craft Console doesn’t read `composer.json` or the file again after that, so update the field in Craft Console if the URL changes.
-
 ### Submit for Approval
 
 When you’re ready to submit your plugin, click the “Submit for approval” button. Once your plugin is approved, it will become visible on [plugins.craftcms.com](https://plugins.craftcms.com/).
