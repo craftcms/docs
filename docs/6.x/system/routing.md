@@ -283,10 +283,15 @@ Full reference for the CSS variables used on this page are [available in the sou
 
 ### Redirection
 
+::: tip
+This section describes a legacy feature that is mostly supplanted by Laravel’s [`redirect()` response helper](laravel:responses#redirects).
+:::
+
 Craft also supports a `config/craft/redirects.php` config file that can contain any number of rules.
 Redirects are only evaluated after Craft decides it can’t serve the request and begins handling the HTTP exception.
 
-Each item in the returned array is a “rule,” and rules are evaluated from top to bottom. The simplest rule is a case-insensitive mapping from one path to another:
+Each item in the returned array is a “rule,” and rules are evaluated from top to bottom.
+The simplest rule is a case-insensitive mapping from one path to another:
 
 ```php
 return [
