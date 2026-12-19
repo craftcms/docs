@@ -5,7 +5,7 @@ module.exports = {
   icon: "/docs/icons/craft.svg",
   baseDir: "",
   versions: [
-    ["6.x", { label: "6.x", stabilityFlag: 'alpha' }],
+    ["6.x", { label: "6.x", stabilityFlag: 'beta' }],
     ["5.x", { label: "5.x" }],
     ["4.x", { label: "4.x" }],
     ["3.x", { label: "3.x", isEol: true }],
@@ -172,7 +172,7 @@ module.exports = {
             "upgrade",
             ["compatibility", "Compatibility"],
           ],
-        },,
+        },
         {
           title: "System",
           collapsable: false,
@@ -203,6 +203,22 @@ module.exports = {
             "system/queue",
             "system/mail",
             "system/gc"
+          ]
+        },
+        {
+          title: "Front-End Development",
+          collapsable: false,
+          children: [
+            "development/templates",
+            "development/twig",
+            "development/blade",
+            "development/element-queries",
+            "development/eager-loading",
+            "development/image-transforms",
+            "development/forms",
+            "development/accessibility",
+            "development/graphql",
+            "development/collections",
           ]
         },
       ],
@@ -1054,6 +1070,49 @@ module.exports = {
     }
   },
   sidebarExtra: {
+    "6.x": {
+      "/reference/": [
+        {
+          title: "Knowledge Base",
+          icon: "/docs/icons/icon-knowledge-base.svg",
+          link: "https://craftcms.com/knowledge-base/",
+        },
+        {
+          title: "Back to Craft Docs",
+          icon: "/docs/icons/icon-back.svg",
+          link: "/6.x/"
+        },
+      ],
+      "/extend/": [
+        {
+          title: "Knowledge Base",
+          icon: "/docs/icons/icon-knowledge-base.svg",
+          link: "https://craftcms.com/knowledge-base/",
+        },
+        {
+          title: "Back to Craft Docs",
+          icon: "/docs/icons/icon-back.svg",
+          link: "/6.x/",
+        },
+      ],
+      "/": [
+        {
+          title: "Reference",
+          icon: "/docs/icons/icon-tutorial.svg",
+          link: "/6.x/reference/",
+        },
+        {
+          title: "Extending Craft",
+          icon: "/docs/icons/icon-book.svg",
+          link: "/6.x/extend/"
+        },
+        {
+          title: "Knowledge Base",
+          icon: "/docs/icons/icon-knowledge-base.svg",
+          link: "https://craftcms.com/knowledge-base/",
+        },
+      ],
+    },
     "5.x": {
       "/reference/": [
         {
