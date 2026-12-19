@@ -11,7 +11,7 @@ Sites let you expand your presence to different domains, use unique [templates](
 Craft’s multi-site feature is for sites with the same publishing team. You manage the multi-site content at the entry level, with the ability to enable sections you want included in a site.
 
 ::: warning
-Craft’s multi-site feature is _not_ meant for managing multiple projects that have no relationship to one another. The Author experience is based on the assumption that some content is shared between them, and that users have some overlap in their capabilities or responsibilities.
+Craft’s multi-site feature is _not_ meant for managing multiple projects that have no relationship to one another. The author experience is based on the assumption that some content is shared between them, and that users have some overlap in their capabilities or responsibilities.
 :::
 
 ## Creating a Site

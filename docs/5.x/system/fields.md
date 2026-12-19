@@ -160,7 +160,7 @@ Moving field layout elements between tabs, however, is nondestructive.
 
 By default, each field will be displayed at the full width (100%) of its tab. Use the field width control to adjust this in increments of 25%. Fields can appear side by side as long as the content editor’s browser window is wide enough. On narrow screens, fields may be shown at full width, even if they are configured differently.
 
-Click the action button (<icon kind="ellipses" />) next to a field and select **Instance settings** to open a slideout with its settings:
+Click the action button (<icon kind="ellipses" />) next to a field and select **Settings** to open a slideout with its _instance_ settings:
 
 <BrowserShot
   url="https://my-project.tld/admin/settings/entry-types/42"
@@ -177,7 +177,7 @@ The field’s settings let you control how and when it’s displayed:
 - **Tip** + **Warning** – Override the field’s default tip or warning. Leave these blank to use the global field’s **Default Tip** and **Default Warning**, which are shown as placeholders.
 - **Current User Condition** – Set rules for determining which users can see the field and change its value.
 - **Element Condition** – Set rules (based on the current element) that determine when the field should be displayed in an editor.
-- **Required** – When a field is marked as **Required**, the element only validate when a value is present in the field. This may have different effects on different field types.
+- **Required** – When a field is marked as **Required**, the element only validates when a value is present in the field. This may have different effects on different field types.
 - **Use this field’s values for element thumbnails** — For fields that can be used as thumbnails in [chips and cards](elements.md#chips-cards), this option will appear.
 - **Include this field in element cards** — Any fields with this enabled will appear whenever the element is rendered as a [card](elements.md#chips-cards). Fields that are also eligible for use as a thumbnail may be displayed twice!
 
@@ -197,7 +197,7 @@ You can also edit the original field’s configuration by selecting **Edit globa
 
 ### Multi-Instance Fields <Badge text="New!" />
 
-Most fields can be added to a single layout multiple times. Craft will automatically assign a new handle to fields that are used more than once in a layout. To customize a field’s handle for a given layout, click its action button (<Icon kind="ellipses" />) and select **Instance settings** slideout, then look for the **Handle** field.
+Most fields can be added to a single layout multiple times. Craft will automatically assign a new handle to fields that are used more than once in a layout. To customize a field’s handle for a given layout, click its action button (<Icon kind="ellipses" />) and select **Instance settings**, then look for the **Handle** field.
 
 Multi-instance fields behave as though they were entirely different fields, in almost every situation: templates, element queries, condition builders, search, and so on. The field layout will retain a reference to the underlying field, so any settings updated for the base field will be reflected on each instance. For example, a [plain text](../reference/field-types/plain-text.md) field named “Attribution” could be used two (or more) times in a single entry type’s field layout: once for an article “Byline,” then again as “Photo Credit.” In a template, you would use those fields exactly like any other field:
 

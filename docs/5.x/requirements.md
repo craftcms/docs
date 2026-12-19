@@ -54,6 +54,7 @@ Due to its diverging parity with MySQL, we no longer recommend MariaDB for sites
 - [PDO MySQL Driver](http://php.net/manual/en/ref.pdo-mysql.php) or [PDO PostgreSQL Driver](http://php.net/manual/en/ref.pdo-pgsql.php)
 - [PDO](http://php.net/manual/en/book.pdo.php)
 - [Reflection](http://php.net/manual/en/class.reflectionextension.php)
+- [Sodium](https://php.net/manual/en/book.sodium.php) <Since ver="5.12" description="The sodium PHP extension was first required in {product} {ver}." />
 - [SPL](http://php.net/manual/en/book.spl.php)
 - [Zip](http://php.net/manual/en/book.zip.php)
 - [DOM](http://php.net/manual/en/book.dom.php)
@@ -108,7 +109,7 @@ The database user you tell Craft to connect with must have the following privile
 <columns>
 <column>
 
-#### MySQL/MariaDB
+### MySQL/MariaDB
 
 - `SELECT`
 - `INSERT`
@@ -125,7 +126,7 @@ The database user you tell Craft to connect with must have the following privile
 
 <column>
 
-#### PostgreSQL
+### PostgreSQL
 
 - `SELECT`
 - `INSERT`
@@ -144,14 +145,14 @@ The database user you tell Craft to connect with must have the following privile
 
 Craft’s [control panel](system/control-panel.md) requires a browser that [supports JavaScript modules](https://caniuse.com/#feat=es6-module-dynamic-import).
 
-#### Windows and macOS
+### Windows and macOS
 
 - Firefox 67+
 - Chrome 63+
 - Safari 11.1+
 - Edge 79+
 
-#### Mobile
+### Mobile
 
 - iOS: Safari 11+
 - Android: Chrome 81+ or Firefox 68+

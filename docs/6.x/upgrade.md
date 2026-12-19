@@ -20,8 +20,8 @@ If you’d like to know more about the individual steps involved in the upgrade,
 There are a few things that you must take care of _before_ the upgrade:
 
 - Update Craft to the latest 5.x release, and all plugins to their latest compatible versions (see the note below about the state of plugins during alpha). You cannot upgrade directly to Craft 6.x from Craft 4.x or earlier.
-- Upgrade PHP on your host to 8.5
-- Resolve any outstanding deprecation notices
+- Upgrade PHP on your host to 8.5, and make sure the sodium extension is installed.
+- Resolve any outstanding deprecation notices.
 
 The adapter can only make project and plugin code compatible with Craft 6.x; it is not a PHP polyfill, and it does not loosen Craft’s [system requirements](requirements.md).
 
@@ -33,7 +33,7 @@ That said, we were seeing successful upgrades as early as the first developer pr
 If you haven’t already, consider spinning up a fresh Craft 6.x project.
 You’ll be able to get a sense for the new project structure without the pressure of plugin compatibility or deprecation warnings.
 
-- Categories, Global Sets, and Tags are deprecated, and may be [entrified](https://craftcms.com/blog/entrification) during the upgrade! If you want to customize how they are migrated, use the [`entrify/*` commands](/5.x/reference/cli.md#entrify) in your 5.x project before you begin the upgrade.
+- Categories, Global Sets, and Tags are deprecated, and may be [entrified](https://craftcms.com/blog/entrification) during the upgrade! If you want to customize how they are migrated, use the [`entrify/*` commands](reference/cli-api.md#entrify) in your 5.x project before you begin the upgrade.
 - Commit and deploy any final changes to your live environment
     - While project config schema is *mostly* consistent between 5.x and 6.x, we do not recommend attempting to merge changes across versions (i.e. from an a feature branch), especially during the alpha and beta.
 - Allow your queue to fully process. Consider running `ddev craft queue/run` if there are a lot of pending jobs and you can’t keep a browser open.
