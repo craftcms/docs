@@ -10,8 +10,8 @@ Craft is a flexible, user-friendly CMS for creating custom digital experiences o
 
 People who use Craft love its…
 
-- …intuitive, user-friendly [control panel](/5.x/system/control-panel.md) for content creation and administrative tasks;
-- …clean-slate approach to content modeling and [front-end development](/5.x/development/README.md) that doesn’t make any assumptions about your content or how it should be delivered;
+- …intuitive, user-friendly [control panel](system/control-panel.md) for content creation and administrative tasks;
+- …clean-slate approach to content modeling and [front-end development](development/README.md) that doesn’t make any assumptions about your content or how it should be delivered;
 - …official Plugin Store with hundreds of free and commercial [plugins](https://plugins.craftcms.com/);
 - …robust framework for [plugin development](extend/README.md);
 - …active, vibrant [community](https://craftcms.com/community);
