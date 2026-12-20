@@ -1182,9 +1182,10 @@ This filter supports two arguments:
   - `'gfm'`([GitHub-Flavored Markdown](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax))
   - `'gfm-comment'` (GitHub-Flavored Markdown with newlines converted to `<br>`s)
   - `'extra'` ([Markdown Extra](https://michelf.ca/projects/php-markdown/extra/))
-  - `'pre-escape'` (Same as `'original'` but forces the `encode` argument to `true`)
+  - `'pre-encoded'` (Same as `'original'`, but preserves code that was HTML-encoded before parsing; used automatically when the `encode` argument is `true`)
+  - Any custom flavor registered by a plugin or module (see [Helpers](../../extend/helpers.md#markdown))
 - `inlineOnly` — Determines whether to only parse inline elements, omitting any `<p>` tags (defaults to `false`)
-- `encode` — Equivalent to pre-processing the input string with Twig’s [`escape` or `e` filter](https://twig.symfony.com/doc/3.x/filters/escape.html), i.e: `{{ content|e|md }}`. _Only the `original` and `pre-escape` flavors are allowed when encoding is enabled._
+- `encode` — Equivalent to pre-processing the input string with Twig’s [`escape` or `e` filter](https://twig.symfony.com/doc/3.x/filters/escape.html), i.e: `{{ content|e|md }}`. _Only the `original` and `pre-encoded` flavors are allowed when encoding is enabled._
 
 ::: danger
 **Do not output user-submitted content with this filter.** The resulting markup is “trusted” by the Twig environment (as though it were output with the `|raw` filter), and can result in [XSS vulnerabilities](https://owasp.org/www-community/attacks/xss/).
@@ -1390,7 +1391,21 @@ Removes a class (or classes) from the given HTML tag.
 
 ### `sanitize`
 
-<Todo notes="HTMLPurifier replacement fallout!" />
+Removes potentially-unsafe elements and attributes from an HTML string, using Symfony’s [HtmlSanitizer](https://symfony.com/doc/current/html_sanitizer.html):
+
+```twig
+{{ entry.description|sanitize }}
+```
+
+By default, Craft’s _default_ sanitizer is used.
+It allows Symfony’s safe and static element sets, relative links and media URLs, and video embeds.
+Pass the name of a sanitizer defined in `config/craft/sanitizers/` (or registered by a plugin or module) to use a different set of rules:
+
+```twig
+{{ entry.description|sanitize('links-only') }}
+```
+
+<See path="../../compatibility.md" hash="html-purification" label="Configuring Sanitizers" description="Define your own sanitizers from config files or a service provider." />
 
 ## Text
 

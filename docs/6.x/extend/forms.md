@@ -1,56 +1,71 @@
-# Form Builder
+# UI Builder
 
-Throughout the control panel, Craft constructs forms using a set of new form builder classes.
+Throughout the control panel, Craft describes settings screens, element editors, and utilities with a set of _UI builder_ classes in the `CraftCms\Cms\Ui` namespace.
 
 <!-- more -->
 
 These classes roughly correspond to the legacy Twig includes and macros, but provide an output-agnostic, typed API that connects back-end logic to our new front-end web component library.
 They also make it significantly easier to inject plugin-provided fields and context: you no longer need to worry about the resulting DOM structure, HTML identifiers, namespacing and nesting, or how JavaScript is registered and bound.
-Your forms’ logic (including the behavior of individual form [controls](#controls)) can now be entirely driven by the back-end, while remaining [responsive](#refreshing) to user input.
+Your forms’ logic (including the behavior of individual [controls](#controls)) can now be entirely driven by the back-end, while remaining [responsive](#refreshing) to user input.
+
+A UI is described once in PHP, and Craft renders it either as [HTML](#html) or with [Inertia](#inertia).
+The UI builder is only responsible for presentation: validation, authorization, persistence, routes, and save actions remain the job of the controller that hosts it.
+It is not intended for front-end (site) forms.
 
 ## Components
 
-Depending on the component you are developing, you’ll be responsible for different amounts of the form’s structure:
+Depending on the component you are developing, you’ll be responsible for different amounts of the UI’s structure.
+Each of these methods replaces an HTML-returning method from Craft 5:
 
-- [Field types](fields.md) — Settings are injected as a [nested form](#nesting-context). The field’s UI in an element form is a [control](#controls).
-- [Plugin settings](config.md) — A complete [form](#forms) object.
-- Field layout element — A single node is injected into the form; multiple nodes can be contributed to its settings form.
-- Novel features — Up to you! Simple forms can be [returned as HTML](#html); dynamic forms can be sent as an [Inertia](#inertia) response; extensible forms can mimic field configuration.
+| Component | Implement… | Instead of… |
+| --- | --- | --- |
+| [Plugin settings](config.md#settings-form) | `settingsUi()` | `settingsHtml()` |
+| Configurable components, like [widgets](widgets.md#settings) | `settingsUi()` | `getSettingsHtml()` |
+| [Field type](fields.md#settings) settings | `settingsUi()` | `getSettingsHtml()` |
+| [Field type](fields.md#input) inputs | `uiControl()` | `getInputHtml()` |
+| Field layout elements | `uiNode()` | `formHtml()` |
+| Field layout element and tab settings | `settingsNodes()` | `settingsHtml()` |
+
+Novel features are up to you!
+Simple UIs can be [returned as HTML](#html), dynamic ones can be sent as an [Inertia](#inertia) response, and extensible ones can mimic field configuration.
+
+Plugins that still extend the [adapter](adapter.md)’s Yii-era classes can keep their HTML-returning methods; see [Legacy HTML](#legacy-html).
 
 ## Structure
 
-Forms bring the power of elements’ field layouts to every part of the control panel, but don’t require an element, or use of the field layout designer.
+The UI builder brings the power of elements’ field layouts to every part of the control panel, but doesn’t require an element, or use of the field layout designer.
 You can construct a form programmatically, with reliable function and appearance, and never touch a line of HTML.
 
 Our own field layouts implementation is much thinner in Craft 6.x, acting as a configuration and organization layer rather than a rendering layer; each field layout component delegates its output to a node or [control](#controls).
 
-### Forms
+### UIs
 
-Unsurprisingly, the root of a form is a `CraftCms\Cms\Form\Form` object:
+The root of every form is a `CraftCms\Cms\Ui\Ui` object:
 
 ```php
-$form = Form::make();
+$form = Ui::make();
 ```
 
-A form can contain any number of _nodes_.
+A UI can contain any number of _nodes_.
 Nodes are either [fields](#fields), UI elements like headings and separators, or containers like [_groups_ or _tabs_](#grouping) that organize other nodes.
+A field node holds exactly one [control](#controls), and some controls (like Matrix and Content Block) own nested UIs of their own.
 
-When merging fragments contributed by plugins, we often ask that you return a `CraftCms\Cms\Form\Form` instance, but only end up copying its `nodes()` into the main form using a provided [context](#nesting-context).
+When merging fragments contributed by plugins, we often ask that you return a `CraftCms\Cms\Ui\Ui` instance, but only end up copying its `nodes()` into the main UI using a provided [context](#nesting-context).
 
 ::: tip
 The following examples contain a lot of [field](#fields)- and [control](#controls)-specific code, which we cover in the corresponding sections.
-For now, we’re only concerned with the form object’s capabilities.
+For now, we’re only concerned with the UI object’s capabilities.
 :::
 
 Simple forms can be declared all at once:
 
 ```php
-use CraftCms\Cms\Form\Form;
-use CraftCms\Cms\Form\Controls\Text;
-use CraftCms\Cms\Form\Nodes\Field;
-use CraftCms\Cms\Form\Nodes\Separator;
+use CraftCms\Cms\Ui\Ui;
+use CraftCms\Cms\Ui\Controls\Text;
+use CraftCms\Cms\Ui\Nodes\Field;
+use CraftCms\Cms\Ui\Nodes\Separator;
 
-return Form::make([
+return Ui::make([
     Field::make(t('API Key', category: 'my-plugin'), Text::make('apiKey'))
         ->instructions(t('The access key you generated when creating your account.', category: 'my-plugin'))
         ->required(),
@@ -62,7 +77,7 @@ return Form::make([
 The static form factory method `make()` accepts an array of nodes, and returns a form builder instance, which you can use to manipulate the node list like you would build DOM using JavaScript APIs:
 
 ```php
-$form = Form::make([
+$form = Ui::make([
     // Initial nodes...
 ]);
 
@@ -108,9 +123,9 @@ class MyField extends Dropdown
 {
     // ...
 
-    public function settingsForm(FormContext $context = new FormContext): Form
+    public function settingsUi(UiContext $context = new UiContext): Ui
     {
-        $form = parent::settingsForm($context);
+        $form = parent::settingsUi($context);
 
         return $form->insertAfter(/* ... */);
     }
@@ -119,7 +134,7 @@ class MyField extends Dropdown
 
 ### Fields
 
-Most traditional inputs begin with a `CraftCms\Cms\Form\Nodes\Field` instance, which helps establish relationships between the [control](#controls) and its labels, instructions, errors, and actions.
+Most traditional inputs begin with a `CraftCms\Cms\Ui\Nodes\Field` instance, which helps establish relationships between the [control](#controls) and its labels, instructions, errors, and actions.
 
 The field factory takes a label and a control:
 
@@ -146,7 +161,7 @@ Like forms, fields and other nodes are [conditionable](https://api.laravel.com/d
 A control is an isolated interface that owns one or more inputs or [nested forms](#nesting-context).
 Everything from a `textarea` to an inline Matrix editor is a control!
 
-Our built-in control implementations are extremely flexible and solve for _many_ standard input experiences, but you are free to implement a custom one or extend anything in the `CraftCms\Cms\Form\Controls` namespace for a specific look and feel.
+Our built-in control implementations are extremely flexible and solve for _many_ standard input experiences, but you are free to implement a custom one or extend anything in the `CraftCms\Cms\Ui\Controls` namespace for a specific look and feel.
 You’ll notice that most controls correspond to an existing [field type](fields.md)—we’ve consolidated much of the layout and rendering into web components, and field types now delegate to controls for their UI.
 
 #### Paths
@@ -170,7 +185,7 @@ Nodes can be logically or semantically grouped to improve the user’s experienc
 The most basic container implementation is a _group_:
 
 ```php
-use CraftCms\Cms\Form\Nodes\Group;
+use CraftCms\Cms\Ui\Nodes\Group;
 
 Group::make('advanced-settings', [
     Field::make(t('Maximum backup age', category: 'my-plugin'), Text::make('maxAge'))
@@ -201,9 +216,9 @@ Nodes can be split into _tabs_ that control the visibility of their children.
 Tabs are hoisted to the top of a form’s interface, and best used when there are no other types of top-level nodes in the form.
 
 ```php
-use CraftCms\Cms\Form\Nodes\Tab;
+use CraftCms\Cms\Ui\Nodes\Tab;
 
-Form::make([
+Ui::make([
     Tab::make('schedule', t('Schedule', category: 'my-plugin'), [
         // ...
     ]),
@@ -216,7 +231,7 @@ Form::make([
 While tab identifiers do not impact control paths of their child nodes, they must unique within a form; if you are generating tabs dynamically (say, one per entry type), make sure you have a way of avoiding collisions:
 
 ```php{4}
-$form = Form::make();
+$form = Ui::make();
 
 foreach (EntryTypes::getAllEntryTypes() as $entryType) {
     $form->add(Tab::make("settings-types-$entryType->uid", t('{type} Settings', ['type' => $entryType->name], category: 'my-plugin'), [
@@ -228,34 +243,159 @@ foreach (EntryTypes::getAllEntryTypes() as $entryType) {
 ### Templates
 
 You’ll find that directly rendering HTML is rarely necessary, within the form builder.
-To bridge the gap as you translate arbitrary _non-control_ markup, we provide a `CraftCms\Cms\Form\Nodes\TemplateContent` node.
+To bridge the gap as you translate arbitrary _non-control_ markup, we provide a `CraftCms\Cms\Ui\Nodes\TemplateContent` node.
 
 Initialize it with a stable identifier within the form and an HTML string:
 
 ```php
-use CraftCms\Cms\Form\Nodes\TemplateContent;
+use CraftCms\Cms\Ui\Nodes\TemplateContent;
 
 $form->add(TemplateContent::make('setup-instructions', $html));
 ```
 
 Craft [sanitizes](../compatibility.md#html-purification) the input with custom instructions to prevent leaking form elements (like buttons and inputs).
 If you need to inject custom form UI, your markup should be encapsulated in a [control](#controls) class.
+For prose, prefer the `MarkdownContent` node.
+
+### Layout
+
+`Group`, `Card`, and `Form` nodes lay out their children with the `direction()`, `gap()`, `align()`, and `wrap()` methods, and `Ui::gap()` sets the space between a UI’s top-level nodes:
+
+```php
+use CraftCms\Cms\Ui\Enums\Alignment;
+use CraftCms\Cms\Ui\Enums\Direction;
+use CraftCms\Cms\Ui\Enums\Spacing;
+
+Ui::make([
+    Group::make('details', [/* ... */])->gap(Spacing::Medium),
+    Group::make('buttons', [/* ... */])
+        ->direction(Direction::Horizontal)
+        ->gap(Spacing::Small)
+        ->align(Alignment::Center)
+        ->wrap(),
+])->gap(Spacing::XLarge);
+```
+
+Without a layout, children stack vertically with the same space as between fields (`Spacing::Large`).
+In a horizontal layout, each child’s `width()` is its share of the row.
+
+A labeled `Group` renders its label as a heading, one level below the labeled group it’s in.
+Call `fieldset()` to make it a `<fieldset>` with the label as its `<legend>`, for related inputs that answer one question, or `asField()` to present them as a single field.
+
+### Field Actions
+
+A field can carry _action_ nodes in its heading, like a toggle, a copy button, or a settings menu.
+Wrap each control in an `Action` node:
+
+```php
+use CraftCms\Cms\Ui\Controls\Checkbox;
+use CraftCms\Cms\Ui\Nodes\Action;
+
+Field::make(t('Label'), Text::make('label'))
+    ->actions(Action::make(
+        Checkbox::make('labelHidden')->label(t('Hide')),
+    ));
+```
+
+Actions are resolved like any other child node, so each one’s control gets its own [path](#paths), value, mode, and errors, and is submitted with the rest of the form.
+
+Fields whose controls can be both read and written also get **Copy value** and **Paste value** actions, automatically.
+A value can only be pasted into a control of the same type, within the same value scope (`Control::valueScope()`, which relation fields set to their field’s UID).
+
+### Forms and Buttons
+
+Most UIs are embedded in a form that belongs to the screen.
+A `Form` node sends a separate request of its own when a submit button inside it is pressed, carrying only the values of the controls it contains (merged with its `params()`):
+
+```php
+use CraftCms\Cms\Ui\Controls\Choice;
+use CraftCms\Cms\Ui\Nodes\Button;
+use CraftCms\Cms\Ui\Nodes\Form;
+
+Form::make('invalidate-tags', [
+    Field::make(t('Data Caches'), Choice::make('tags')->multiple()->options($options)),
+    Button::make('invalidate-tags-submit', t('Invalidate caches'))->variant('accent')->submit(),
+])
+    ->action(action([CacheController::class, 'invalidateTags']))
+    ->confirm(t('Are you sure?'));
+```
+
+`method()` sets the HTTP method (`post`, by default).
+Errors returned from the request are displayed on the controls within the form.
+When rendered as [HTML](#html), a `Form` node outputs its own `<form>` element (with a CSRF token and its params as hidden inputs), so it can’t sit inside the screen’s form.
+`Form` nodes aren’t supported in slideouts.
+
+Outside a `Form` node, a `Button` navigates to its `url()`, opens it in a slideout with `slideout()`, or downloads it with `download()`.
+`submit()` makes it submit the screen’s form, and `variant()` accepts any `<craft-button>` variant, like `accent`.
+
+### Utilities
+
+[Utilities](../system/control-panel.md#utilities) can return their content as a UI from a static `ui()` method, instead of HTML from `contentHtml()`.
+When the whole UI submits to a single action, return a `UtilityForm` from `form()`, and Craft puts its submit button in the page’s footer:
+
+```php
+public static function ui(): Ui
+{
+    return Ui::make([Field::make(t('Find', category: 'my-plugin'), Text::make('find'))]);
+}
+
+public static function form(): UtilityForm
+{
+    return UtilityForm::make(action(FindAndReplaceController::class), t('Replace', category: 'my-plugin'));
+}
+```
+
+A utility with several actions should leave `form()` unset, and give each action its own [`Form` node](#forms-and-buttons).
 
 ## Nesting + Context
 
-Forms use a `FormContext` instance to hold `values`, `errors`, and a `namespace`, which are used when resolving specific control.
+UIs are resolved with a `UiContext` instance that holds `values`, `errors`, and a `namespace`, which are used when resolving specific controls.
 The context also determines the _control mode_ a set of nodes targets (editable, read-only, or disabled).
 This process is covered in greater detail in the [rendering](#rendering) section.
 
-Namespaces are primarily used to build input `name` attributes and resolve fields’ values and errors in a predictable and safe way.
+```php
+use CraftCms\Cms\Ui\UiContext;
+
+$context = new UiContext(
+    namespace: 'settings',
+    values: $submittedValues,
+    errors: $errors,
+);
+```
+
+Namespaces and control paths can be expressed as dot-delimited strings (`settings.apiKey`) or lists of segments (`['settings', 'apiKey']`).
+They are primarily used to build input `name` attributes and resolve fields’ values and errors in a predictable and safe way.
 This replaces the legacy `{% namespace %}` tag, which searched HTML fragments and modified identifiers to match the expected context.
+
+Nodes without a path (like headings and groups) need a stable identifier.
+Don’t derive it from the node’s position, or generate it at render time.
+
+### Scopes
+
+To embed another component’s settings in a larger UI, wrap its nodes in a `Scope`:
+
+```php
+use CraftCms\Cms\Ui\Nodes\Scope;
+
+$form->add(
+    Scope::make('providerSettings', $provider->settingsUi($context)?->nodes() ?? [])
+        ->deltaGroupAtNamespace(),
+);
+```
+
+A scope prefixes the paths of every control within it (including those in nested groups and scopes), so their values and errors are read from and submitted to `providerSettings.*`.
+It doesn’t add any markup, or modify the component’s nodes.
+
+Craft normally tracks changes control-by-control.
+`deltaGroupAtNamespace()` groups changes at the scope’s path, so editing one of the component’s settings submits all of them, together.
+Pass a path relative to the scope to `deltaGroup()` to group them at a deeper level.
 
 ## Data + Reactivity
 
 Forms, fields, and controls can be rebuilt each time their data changes, which means you can focus and sculpt the administrative experience based on existing choices.
 Craft quietly handles this for built-in component forms (like fields), but custom forms may require a [dedicated controller](#refresh-action).
 
-See `CraftCms\Cms\Http\Controllers\FieldsController::renderForm()` for an example of how we combine consistent form data (like a `name` and `handle`) with dynamic plugin- or field-type-provided `settings`, and construct a form response.
+See `CraftCms\Cms\Plugin\Concerns\HasSettings` and `CraftCms\Cms\Http\Controllers\PluginsController::renderSettingsUi()` for an example of how Craft builds a plugin’s settings screen, then rebuilds its UI as values change.
 
 ### Refreshing
 
@@ -270,7 +410,7 @@ You cannot force a context provided by Craft to be refreshable, because the beha
 When a number of controls rely on a “reactive” field, you can wrap them in a [group](#grouping):
 
 ```php{11}
-$form = Form::make([
+$form = Ui::make([
     Field::make(t('Purge backups', category: 'my-plugin'), Lightswitch::make('autoPurge')->reactive()),
 ]);
 
@@ -287,6 +427,31 @@ return $form;
 ```
 
 Note that `dependsOn()` is only a hint for the client about where conditional nodes will appear—the group itself must always be present in the form for the associated status signals to work!
+
+A refresh sends a complete snapshot of the refreshable scope’s current values, without saving them.
+Values for controls that are hidden by a refresh are held onto by the client (so they reappear if the user changes their mind), but they aren’t submitted.
+
+A control marked `reloadsScreen()` reloads the whole screen instead of refreshing in place, passing its new value in the query string under its path’s last segment.
+Unsaved changes are discarded, after the user confirms.
+
+### Modes and Errors
+
+Controls resolve to one of three modes: `editable`, `readOnly`, or `disabled`.
+Read-only and disabled controls display their values, but don’t submit them.
+
+::: warning
+Hiding or disabling a control is not authorization!
+Your controllers must authorize the initial request, every refresh, and every submission.
+:::
+
+Errors are keyed by their absolute control paths.
+Each error is displayed on the control with the longest matching path; errors that don’t match any control are displayed with the form’s global errors.
+
+### Unsaved Changes
+
+The client owns the user’s unsaved values, along with which fields are dirty or have been touched, focus, and the selected tab.
+Payloads from the server (like a refresh) never clear them.
+Only the page hosting the UI can discard them, by calling the renderer’s `resetValues()` method (as Craft does when a user discards a provisional draft).
 
 ## Text Expansion
 
@@ -409,108 +574,109 @@ When selected, the key replaces any matched text, including the trigger characte
 
 ## Rendering
 
-Forms are combined with [context](#nesting-context) into a `FormPayload` by the `FormResolver`.
-You may then turn it into a concrete [HTML representation](#html) using `FormRenderer` or an [Inertia](#inertia)-ready JSON response.
+UIs are combined with a [context](#nesting-context) into a `UiPayload` by the `UiResolver`.
+The payload contains only JSON-safe data: node and control definitions, values, and errors (keyed by path).
+It never contains callbacks, raw scripts, or authorization logic.
+
+You may then turn it into a concrete [HTML representation](#html) with the `UiHtmlRenderer`, or send it to the client as an [Inertia](#inertia) page.
 
 ### HTML
 
-The form builder and all nodes and controls assume their HTML output targets an environment that can hydrate built-in or plugin-provided web components, and is not suitable for use in the front-end; inspecting the markup, you’ll see elements like `<craft-input-date-time>` with a combination of native and component-specific HTML attributes.
+The UI builder and all nodes and controls assume their HTML output targets an environment that can hydrate built-in or plugin-provided web components, and is not suitable for use in the front-end; inspecting the markup, you’ll see elements like `<craft-input-date-time>` with a combination of native and component-specific HTML attributes.
 
 This controller renders our form as HTML, then hands it off to the control panel response builder, with an `action()` and `redirectUrl()`.
 Craft knows to wrap the output in a full-page edit screen:
 
 ```php
-use CraftCms\Cms\Form\FormContext;
-use CraftCms\Cms\Form\FormPayload;
 use CraftCms\Cms\Http\Responses\CpScreenResponse;
+use CraftCms\Cms\Ui\Controls\DateTime;
+use CraftCms\Cms\Ui\Enums\FieldWidth;
+use CraftCms\Cms\Ui\Nodes\Field;
+use CraftCms\Cms\Ui\Ui;
+use CraftCms\Cms\Ui\UiContext;
+use CraftCms\Cms\Ui\UiHtmlRenderer;
+use CraftCms\Cms\Ui\UiResolver;
+use Illuminate\Http\Request;
 
 readonly class OffsiteBackupsController
 {
-    use RespondsWithFlash;
+    public function __construct(
+        private UiResolver $uiResolver,
+        private UiHtmlRenderer $uiRenderer,
+    ) {}
 
-    public function __construct(private FormResolver $formResolver) {}
-
-    public function purgeControls(): FormPayload
+    public function purgeControls(Request $request): CpScreenResponse
     {
-        $resolver = app(\CraftCms\Cms\Form\FormResolver::class);
-        $renderer = app(\CraftCms\Cms\Form\FormHtmlRenderer::class);
-
-        $form = Form::make([
+        $form = Ui::make([
             Field::make(t('After', category: 'my-plugin'), DateTime::make('after'))->width(FieldWidth::Half),
             Field::make(t('Before', category: 'my-plugin'), DateTime::make('before'))->width(FieldWidth::Half),
         ]);
 
-        $formPayload = $this->formResolver->resolve($form, new FormContext(
-            values: [
-                'after' => Request::param('after'),
-                'before' => Request::param('before'),
-            ],
+        $uiPayload = $this->uiResolver->resolve($form, new UiContext(
+            values: $request->only(['after', 'before']),
         ));
 
         return new CpScreenResponse()
             ->title(t('Purge Backups', category: 'my-plugin'))
             ->redirectUrl('offsite-backups')
             ->action('offsite-backups/purge')
-            ->contentHtml($renderer->render($formPayload));
+            ->contentHtml($this->uiRenderer->render($uiPayload));
     }
 }
 ```
 
 ### Inertia
 
-::: warning
-Our front-end tooling and web component registration process is still in flux!
-When it stabilizes, this section will be updated with client-side requirements.
-:::
+The control panel is built on [Inertia](https://laravel.com/framework/docs/13.x/frontend#inertia), which allows the entire structure and content of a UI to be packed into an efficient JSON payload, and rendered in the client.
 
-The control panel is built on [Inertia](https://laravel.com/framework/docs/13.x/frontend#inertia), which allows the entire structure and content of a form to be packed into an efficient JSON payload, and rendered in the client.
+Your controller method will look nearly the same, but instead of rendering HTML and calling `contentHtml()`, pass the UI and its context to the response’s `ui()` method:
 
-Your controller method will look nearly the same, but instead of calling `contentHtml()`, you can had off the payload, directly:
-
-```php{5-10}
+```php{5-9}
 return new CpScreenResponse()
     ->title(t('Purge Backups', category: 'my-plugin'))
     ->redirectUrl('offsite-backups')
     ->action('offsite-backups/purge')
-    ->inertiaPage('Form', [
-        'form' => $formPayload,
+    ->ui($form, $context, props: [
         'submit' => [
             'method' => 'post',
         ],
     ]);
 ```
 
-`'Form'` is a special built-in Vue component designed to receive the serialized payload and render a full-page form.
-To make your form [refreshable](#refreshing), pass a `refreshUrl` param to the view:
+`ui()` resolves the UI (if you haven’t already) and renders it with the built-in `Ui` Vue page, which is designed to receive the serialized payload and render a full-page form.
+To make your form [refreshable](#refreshing), create the context with `refreshable: true`, and pass a `refreshUrl` prop:
 
 ```php
-->inertiaPage('Form', [
-    'form' => $formPayload,
+->ui($form, $context, props: [
     'submit' => [
         'method' => 'post',
     ],
-    'refreshUrl' => action([OffsiteBackupsController::class, 'renderPurgeForm'], [$this->handle]),
+    'refreshUrl' => action([OffsiteBackupsController::class, 'renderPurgeUi']),
 ]);
 ```
 
 #### Refresh Action
 
-The action responsible for re-rendering a form can share some logic with the initial view, but it does not need to return a complete `CpScreenResponse`.
-Rather, a resolved `FormPayload` can be cast directly to JSON.
+The action responsible for re-rendering a UI can share some logic with the initial view, but it does not need to return a complete `CpScreenResponse`.
+The `Ui` page posts the current `values` (and the `scope` that asked to be refreshed) to the `refreshUrl`, and expects the resolved `UiPayload` back under a `ui` key:
 
 ```php
+use CraftCms\Cms\Support\DateTimeHelper;
+use CraftCms\Cms\Ui\UiContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use CraftCms\Cms\Form\FormContext;
-use CraftCms\Cms\Support\DateTimeHelper;
 
 // ...
 
-public function renderPurgeForm(Request $request): JsonResponse
+public function renderPurgeUi(Request $request): JsonResponse
 {
+    $values = $request->validate([
+        'values' => ['array'],
+    ])['values'] ?? [];
+
     $data = [
-        'after' => DateTimeHelper::toDateTime($request->get('after')) ?? null,
-        'before' => DateTimeHelper::toDateTime($request->get('before')) ?? null,
+        'after' => DateTimeHelper::toDateTime($values['after'] ?? null) ?: null,
+        'before' => DateTimeHelper::toDateTime($values['before'] ?? null) ?: null,
     ];
 
     // Shift the dates as a courtesy, so the range is never inverted:
@@ -519,27 +685,28 @@ public function renderPurgeForm(Request $request): JsonResponse
     }
 
     // Set up a context:
-    $context = new FormContext(
+    $context = new UiContext(
         values: $data,
         refreshable: true,
     );
 
-    // Form building is abstracted so we can call it from here and the primary form view.
-    $form = $this->getPurgeForm($context);
+    // UI building is abstracted so we can call it from here and the primary view.
+    $form = $this->getPurgeUi($context);
 
-    // Return only the resolved `FormPayload`:
+    // Return only the resolved `UiPayload`:
     return new JsonResponse([
-        'form' => $this->formResolver->resolve($form, $context),
+        'ui' => $this->uiResolver->resolve($form, $context),
     ]);
 }
 
-private function getPurgeForm(FormContext $context): Form
+private function getPurgeUi(UiContext $context): Ui
 {
-    // Assemble the `Form` (previously part of the `purgeForm()` action)...
+    // Assemble the `Ui` (previously part of the `purgeControls()` action)...
 }
 ```
 
 This action is _not_ concerned with the validity of the data, and it should avoid changing application state based on it.
+It must still authorize the request, as the initial view does.
 Our simple form could be enhanced with a `Callout` node containing an estimate of the number of backups that would be purged if submitted.
 
 ## Validation
@@ -549,3 +716,176 @@ A field is only “required” from the perspective of the form builder; no corr
 Similarly, validation may have additional constraints (like pattern-matching or uniqueness) that the front-end does not enforce.
 
 Conditional nodes in a form can flag problematic values before the user even sees a validation error—or handle situations where a value might be _valid_, but is likely to present issues down the line (like an expired API key, or a URL that returns a 404).
+
+## Field Layouts
+
+Field layouts are compiled into UIs, too.
+The compiler owns each field’s surrounding `Field` node (its label, instructions, required state, width, conditions, and identity), so a [field type](fields.md#input) only provides its editing control.
+
+### Layout Elements
+
+Field layout elements implement `uiNode()` instead of `formHtml()`, and return zero or one root node.
+That node may have children, or contain a composite control:
+
+```php
+use CraftCms\Cms\FieldLayout\FieldLayoutElementContext;
+use CraftCms\Cms\Ui\Contracts\Node;
+use CraftCms\Cms\Ui\Nodes\MarkdownContent;
+
+public function uiNode(FieldLayoutElementContext $context): ?Node
+{
+    return MarkdownContent::make($this->uid, $this->content);
+}
+```
+
+To add, remove, or reorder nodes after a layout is compiled, listen for the `CraftCms\Cms\FieldLayout\Events\FieldLayoutUiResolving` event.
+Don’t alter rendered HTML or the layout’s stored config.
+
+### Layout Element Settings
+
+Tabs and layout elements describe the UI in the field layout designer’s settings slideout by implementing `settingsNodes()`.
+Return a list of nodes whose paths are relative to the component’s config, so a control at `heading` is saved as the component’s `heading` setting:
+
+```php
+use CraftCms\Cms\Ui\Controls\Text;
+use CraftCms\Cms\Ui\Nodes\Field;
+use CraftCms\Cms\Ui\UiContext;
+
+protected function settingsNodes(UiContext $context): array
+{
+    return [
+        Field::make(t('Heading', category: 'my-plugin'), Text::make('heading')->value($this->heading)),
+    ];
+}
+```
+
+`settingsUi()` is final for layout components.
+It combines `settingsNodes()` with the visibility condition builders from `conditionalSettingsNodes()`, which you can override to append more condition groups (use `conditionGroupNode()` to build a group with the standard user and element condition pair).
+
+The settings UI is refreshable: Craft rebuilds the component from the posted values and resolves the UI again whenever a [reactive](#refreshing) control changes.
+Use this rather than client-side scripting when one setting affects another.
+
+### Nested Elements
+
+A `CraftCms\Cms\Element\NestedElementManager` manages elements that belong to an owner, like the entries in a Matrix field or a user’s addresses.
+Its `uiControl()` method returns the same nested elements control Craft uses, which displays the elements as cards or an embedded element index, and handles creating, editing, reordering, pasting, duplicating, and deleting them:
+
+```php
+use CraftCms\Cms\Ui\Contracts\Control;
+
+public function uiControl(FieldContext $context): Control
+{
+    return $this->manager()->uiControl($context->path, $context->element, 'cards', [
+        'canCreate' => true,
+        'sortable' => true,
+        'maxElements' => $this->maxItems,
+    ]);
+}
+```
+
+The view mode is `cards`, `cards-grid`, or `index`.
+`maxElements` only lets the client disable operations that wouldn’t fit; enforce limits in your element type’s policies and the field’s validation rules.
+
+## Custom Nodes and Controls
+
+Use one of Craft’s nodes or controls whenever one has the value shape and behavior you need.
+A custom type is only necessary when neither renderer can display what you need.
+
+A custom node implements `CraftCms\Cms\Ui\Contracts\Node`; container nodes can extend `CraftCms\Cms\Ui\Nodes\Container`.
+A custom control can extend `CraftCms\Cms\Ui\Controls\Control`.
+Each type needs:
+
+- a stable PHP class;
+- a unique component name, like `my-plugin:slug`;
+- JSON-safe properties;
+- a `renderHtml()` method, for the [HTML](#html) renderer; and
+- a Vue component that handles values, modes, errors, submission, and accessibility the same way.
+
+Register the PHP classes as your plugin boots:
+
+```php
+use CraftCms\Cms\Ui\UiControlTypes;
+use CraftCms\Cms\Ui\UiNodeTypes;
+
+public function boot(UiNodeTypes $nodeTypes, UiControlTypes $controlTypes): void
+{
+    $nodeTypes->register(Notice::class);
+    $controlTypes->register(Slug::class);
+}
+```
+
+…and the Vue components from your plugin’s [control panel bundle](cp.md#loading-scripts):
+
+```ts
+import {registerComponent} from '@craftcms/cp';
+
+registerComponent('my-plugin:notice', () => import('./NoticeNode.vue'));
+registerComponent('my-plugin:slug', () => import('./SlugControl.vue'));
+```
+
+A control’s Vue component receives its `control` definition, `value`, `label`, `editable`, `invalid`, and `required` props (among others), and emits `update:value` with its new value, plus an optional change kind (`typing` or `discrete`).
+Only editable controls may submit a `name`; use the `inputName()` helper from `@craftcms/cp` to build one from the control’s path.
+The **Plugins → UI Controls & Modals** section of [Storybook](cp.md#storybook) covers the client-side API in detail.
+
+::: danger
+Craft rejects UIs that contain unregistered types or properties that can’t be serialized as JSON.
+If a registered component is missing, fails to load, or throws while rendering, the whole UI is invalidated—don’t catch these errors and submit a partial form.
+:::
+
+### Observing Values
+
+When an editable control’s value changes on an Inertia page, Craft dispatches a bubbling `craft:ui-value-change` event.
+Listen for it on `document` (or an ancestor of the UI) to react to changes without writing a custom control:
+
+```ts
+document.addEventListener('craft:ui-value-change', (event) => {
+  const {ui, path, value, kind} = event.detail;
+
+  if (path.join('.') !== 'settings.apiKey') {
+    return;
+  }
+
+  console.log(value, kind);
+});
+```
+
+`path` is the control’s absolute path, `value` is a snapshot of its new value (which may be an object or array for composite controls), and `kind` is `typing` or `discrete`.
+`ui.getValue(path)` reads any other value from the same UI, and `UiValues.active()` (from `@craftcms/cp`) lists the UIs currently on the page.
+The initial render, server refreshes, and `resetValues()` don’t emit change events.
+
+This is an observation API, not a save hook or authorization boundary, and it doesn’t apply to [legacy HTML](#legacy-html).
+
+Custom controls can also decide which copied values they accept, and how they’re previewed, with `UiValues.registerValueAcceptor()` and `UiValues.registerValuePreview()`.
+
+## Missing Types
+
+If a field layout refers to a type whose plugin is no longer available, Craft displays a placeholder in its place.
+The placeholder doesn’t submit any value, and Craft keeps the original type and config so that re-enabling the plugin restores the layout and its content.
+
+## Legacy HTML
+
+Plugins that extend the [adapter](adapter.md)’s Yii-era component, field, and field layout element classes can keep their `getSettingsHtml()`, `getInputHtml()`, `getStaticHtml()`, `settingsHtml()`, and `formHtml()` methods.
+The adapter captures their output (along with any registered scripts and styles) and embeds it in the UI, for both renderers.
+Implement the native method in the same class whenever you’re ready to replace it.
+
+Classes that implement Craft’s interfaces directly can opt into the same behavior by pairing an adapter contract with its trait:
+
+- `CraftCms\Yii2Adapter\Ui\Contracts\LegacySettingsComponent` with `CraftCms\Yii2Adapter\Ui\Concerns\LegacySettingsUi`;
+- `CraftCms\Yii2Adapter\Field\Contracts\LegacyField` with `CraftCms\Yii2Adapter\Field\Concerns\LegacyFieldControl` and `LegacySettingsUi`.
+
+The adapter’s field layout element base class already uses `CraftCms\Yii2Adapter\FieldLayout\Concerns\LegacyUiNode`.
+
+Legacy HTML refreshes through the same mechanism as native UIs.
+File inputs can’t be serialized for a refresh, so they produce an error instead of silently dropping the upload.
+
+## Checklist
+
+Before releasing a plugin UI, test it with both renderers (where the screen supports them), and check:
+
+- values and the names they’re submitted with;
+- editable, read-only, and disabled modes;
+- errors for the control, its descendants, and the form;
+- keyboard operation, focus order, visible focus, screen reader output, contrast, forced colors, and reflow at 320 pixels wide;
+- translations for every string;
+- refreshes, including how hidden values are restored; and
+- missing-type recovery, for any types your plugin stores.

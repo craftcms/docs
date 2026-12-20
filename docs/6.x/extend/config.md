@@ -62,21 +62,21 @@ Places you’d use `Craft::createObject()` can be mostly replaced with `app()->m
 ## Settings Form
 
 The `CraftCms\Cms\Plugin\Concerns\HasSettings` trait gives your plugin a `hasCpSettings` property; set this to `true` to give your plugin a tile in the **Settings** screen of the control panel, and a dedicated settings page.
-Craft handles all the routing, so you only need to implement a `settingsForm()` method:
+Craft handles all the routing, so you only need to implement a `settingsUi()` method:
 
 ```php
-use CraftCms\Cms\Form\Form;
-use CraftCms\Cms\Form\FormContext;
-use CraftCms\Cms\Form\Controls\Text;
-use CraftCms\Cms\Form\Nodes\Field;
+use CraftCms\Cms\Ui\Ui;
+use CraftCms\Cms\Ui\UiContext;
+use CraftCms\Cms\Ui\Controls\Text;
+use CraftCms\Cms\Ui\Nodes\Field;
 
 #[\Override]
-protected function settingsForm(FormContext $context = new FormContext): ?Form
+public function settingsUi(UiContext $context = new UiContext): ?Ui
 {
-    return Form::make([
+    return Ui::make([
         Field::make(t('API Key', category: 'my-plugin'), Text::make('apiKey'))
             ->instructions(t('The access key you generated when creating your account.', category: 'my-plugin'))
-            ->required();
+            ->required(),
     ]);
 }
 ```
@@ -85,19 +85,22 @@ protected function settingsForm(FormContext $context = new FormContext): ?Form
 While your [validation](#validation) setup needs to account for what part of the request it is looking at, your settings form is automatically placed within the `settings` namespace, so its [control paths](forms.md#paths) do not need to be prefixed.
 :::
 
+Craft supplies the settings model’s current values and errors, and renders the page as read-only when admin changes are disallowed.
+To take over the whole screen instead, override `getSettingsResponse()` (and `getReadOnlySettingsResponse()`) and return your own response.
+
 Only plugin settings defined in a published config file are pushed into the global configuration repository, accessible through `config('craft.plugin-handle.[...]')`.
 This means that the presence of a key in `craft.plugin-handle` is an indication that the setting (and everything downstream of it) is controlled from a config file:
 
 ```php
-use CraftCms\Cms\Form\Nodes\Callout;
+use CraftCms\Cms\Ui\Nodes\Callout;
 
 #[\Override]
-protected function settingsForm(FormContext $context = new FormContext): ?Form
+public function settingsUi(UiContext $context = new UiContext): ?Ui
 {
     // Get the whole static config array (so `nulls` are significant):
     $overrides = config(sprintf('craft.%s', $this->handle));
 
-    $form = Form::make([
+    $form = Ui::make([
         // ...
     ]);
 

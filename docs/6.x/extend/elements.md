@@ -8,91 +8,7 @@ Custom element type APIs have changed a bit in Craft 6.x, but retain basically t
 
 <!-- more -->
 
-One way to get started with element types is using the new [eloquent elements](#eloquent-elements) adapter layer.
-
-## Eloquent Elements
-
-Craft provides a quick way to get existing [Eloquent](laravel:eloquent) models wired up as elements.
-
-Create a new class extending `CraftCms\Cms\Element\Eloquent\EloquentElement`…
-
-```php
-namespace App\Client\Elements;
-
-use App\Client\Models\Client as ClientModel;
-
-class Client extends EloquentElement
-{
-    public static function modelClass(): string
-    {
-        return ClientModel::class;
-    }
-
-    // ...
-}
-```
-
-…and add it to the eloquent element types [registry](registries.md):
-
-```php
-use App\Client\Elements\Client;
-use CraftCms\Cms\Element\Eloquent\EloquentElements;
-
-public function boot(EloquentElements $eloquentElements): void
-{
-    $eloquentElements->register(Client::class);
-}
-```
-
-Craft takes care of adding it to the main element types registry.
-
-You are primarily responsible for these details:
-
-- Which eloquent model the element should act as a proxy for (see `modelClass()` in the stub, above);
-- How the elements’ [field layout](#programmatic-field-layouts) is defined (this is technically optional, but strongly recommended);
-
-Your element type automatically gets a suite of management routes in the control panel, a nav item, standard view and edit permissions, a relational field type, and a query factory attached to the `craft` variable.
-Names and labels for these features are mostly based on the underlying model’s class name, but you can customize it via these methods:
-
-- `refHandle()` — A handle-like string used as the basis for many other automatically-generated values.
-- `displayName()` and `pluralDisplayName()` — Human-facing string describing the element type (singular and plural).
-- `cpIndexUri()` — The base path for control panel routes.
-- `cpNavItem()` and `cpNavIcon()` — Customize the default control panel nav item.
-- `permissionNamespace()` and `permissionGroup()` — The prefix for permissions, and a factory for the registered permissions.
-
-Most usages are satisfied by implementing `refHandle()`, `displayName()`, and `pluralDisplayName()`; Craft can reliably figure out the rest.
-
-### Programmatic Field Layouts
-
-Built-in and custom element types typically have a way to manage their field layout via the control panel.
-You are not required to provide this to Eloquent elements; instead, you may define the layout programmatically—essentially skipping the storage and project config serialization steps for one that is built in-memory.
-
-```php
-
-```
-
-The default implementation of `defineFieldLayout()` inspects the underlying model’s “attributes” and adds a generic `CraftCms\Cms\FieldLayout\LayoutElements\TextField` for each one.
-
-::: tip
-Eloquent elements _do_ check the `fieldlayouts` table, by default.
-If they discover a field layout with a `type` corresponding to the element class (i.e. `App\Client\Elements\Client` in our example), it’ll be loaded instead of the one returned from `defineFieldLayout()`.
-To override this behavior, implement `resolveFieldLayout()`:
-
-```php
-public static resolveFieldLayout(): FieldLayout
-{
-    return self::definedFieldLayout(static::class);
-}
-```
-
-It _is_ important that you use `definedFieldLayout()` (as the base implementation does), so that the field layout elements you return from `defineFieldLayout()` are given stable identifiers.
-:::
-
-### Synchronization
-
-Craft uses a “join table” to connect eloquent elements and models.
-After creating an eloquent element class, run the `craft:eloquent-elements:sync {type}` command to populate the Craft-specific rows, where `type` is the element type’s `refHandle` (computed from its model’s class name).
-New models (whether created by the Laravel app or in Craft) are automatically kept in sync, thereafter.
+If you already have [Eloquent](laravel:eloquent) models that you want to manage in the control panel, consider [Eloquent elements](eloquent-elements.md), which derive an element type from a model with very little code.
 
 ## Edit Screens
 
@@ -204,6 +120,90 @@ Each comes with a default set of appropriate operators that are exposed in the r
 
 &rarr; Actions for element index pages that can operate on one or more elements of this type.
 
-### Targeted Actions
+### Action Menus
 
-&rarr; Adding items to action <Icon kind="ellipses" /> menus.
+Element action <Icon kind="ellipses" /> menus (in editors, indexes, chips, and cards) are described in PHP, and run in the browser without any JavaScript of your own.
+Override `safeActionMenuItems()` or `destructiveActionMenuItems()` on your element class; destructive items are styled as such, and placed at the bottom of the menu:
+
+```php
+protected function safeActionMenuItems(): array
+{
+    return [
+        ...parent::safeActionMenuItems(),
+        [
+            'icon' => 'clipboard',
+            'label' => t('Copy SKU', category: 'my-plugin'),
+            'action' => [
+                'type' => 'clipboard',
+                'value' => $this->sku,
+            ],
+            'feedback' => [
+                'success' => ['message' => t('Copied!', category: 'my-plugin')],
+            ],
+        ],
+    ];
+}
+
+protected function destructiveActionMenuItems(): array
+{
+    return [
+        ...parent::destructiveActionMenuItems(),
+        [
+            'icon' => 'ban',
+            'label' => t('Discontinue', category: 'my-plugin'),
+            'action' => [
+                'type' => 'http',
+                'method' => 'POST',
+                'url' => action([ProductsController::class, 'discontinue'], ['id' => $this->id]),
+                'confirm' => t('Are you sure you want to discontinue this product?', category: 'my-plugin'),
+            ],
+            'feedback' => [
+                'success' => ['message' => t('Discontinued', category: 'my-plugin')],
+                'error' => ['message' => t('Couldn’t discontinue the product.', category: 'my-plugin')],
+            ],
+        ],
+    ];
+}
+```
+
+Each item has a `label`, and an optional `icon`, `disabled` state, and `variant`.
+Items with a `url` are links; others run an `action`, which can be one of:
+
+| Type | Properties | Behavior |
+| --- | --- | --- |
+| `clipboard` | `value` | Copies text to the clipboard. |
+| `http` | `url`, `method`, `body`, `confirm` | Sends a request (`GET`, `POST`, `PATCH`, or `DELETE`). The item shows a spinner while it’s in flight. |
+| `download` | `url`, `filename` | Downloads a file. |
+| `event` | `name`, `detail`, `confirm` | Dispatches a `CustomEvent` on `window`. |
+
+`feedback` messages temporarily replace the item’s label when an action succeeds or fails.
+`confirm` displays a confirmation dialog before the action runs.
+
+The `event` action is the escape hatch for anything else: dispatch an event named after your plugin, and listen for it from your [control panel bundle](cp.md#loading-scripts):
+
+```js
+window.addEventListener('my-plugin:open-editor', (event) => {
+  MyPlugin.openEditor(event.detail.elementId);
+});
+```
+
+To add items to _other_ element types’ menus, listen for the `CraftCms\Cms\Element\Events\ElementActionMenuItemsResolving` event, and append to its `items` array.
+
+### Editor Buttons
+
+Buttons in the element editor’s footer (apart from its save controls) come from `defineAdditionalButtonDescriptors()`.
+Each descriptor takes a `behavior` (like `link`, `download`, or `slideout`), plus an optional `icon` and `variant`:
+
+```php
+protected function defineAdditionalButtonDescriptors(): array
+{
+    return [[
+        'label' => t('View report', category: 'my-plugin'),
+        'icon' => 'chart-line',
+        'behavior' => ['type' => 'link', 'href' => $this->getReportUrl(), 'newTab' => true],
+    ]];
+}
+```
+
+Plugins can add buttons to other element types’ editors via the `CraftCms\Cms\Element\Events\ElementAdditionalButtonDescriptorsResolving` event.
+With the [adapter](adapter.md) installed, Craft 5’s `getAdditionalButtons()` and `EVENT_DEFINE_ADDITIONAL_BUTTONS` HTML is rendered in the same place.

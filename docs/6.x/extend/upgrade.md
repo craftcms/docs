@@ -31,6 +31,12 @@ If you don’t use these, there’s nothing to do here.
 One of the few extension surfaces we couldn’t reasonably cover with the adapter is [custom element types](elements.md).
 Elements are traditionally one of Craft’s most complex components to extend, based strictly on the number of interdependent classes required to make them work.
 
+## Uploads
+
+The `assets/upload` and `assets/replace-file` actions have been removed, and the `users/upload-user-photo` action now starts an upload session rather than accepting a multipart `photo` file.
+Scripts that send files to these actions (and custom JavaScript uploaders that set `uploadSessions: false`) must switch to [upload sessions](uploads.md).
+Subclasses of the legacy uploader, filesystem-specific picker overrides, and jQuery upload events are no longer supported.
+
 <Block label="Wait… is that it?">
 
 Basically, _yes_!

@@ -78,9 +78,9 @@ public static function icon(): string
 You can make your widgets configurable by defining public properties, presenting a succinct settings [form](forms.md), and validating incoming options.
 
 ```php
-public function settingsForm(FormContext $context = new FormContext): ?Form
+public function settingsUi(UiContext $context = new UiContext): ?Ui
 {
-    $form = Form::make();
+    $form = Ui::make();
 
     // Always include the source selector:
     $form->add(Field::make(t('Quote source', category: '_demo-plugin'), Choice::make('quoteSource')
@@ -100,7 +100,7 @@ public function settingsForm(FormContext $context = new FormContext): ?Form
 }
 ```
 
-Hide the widget’s configuration UI entirely by returning `null` (or not implementing `settingsForm()` at all).
+Hide the widget’s configuration UI entirely by returning `null` (or not implementing `settingsUi()` at all).
 
 Validate settings input by declaring a `getRules()` method:
 

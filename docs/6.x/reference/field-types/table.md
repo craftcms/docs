@@ -14,7 +14,9 @@ Table fields have the following settings:
     - **Column Heading** — The name that will appear in the head of the table.
     - **Handle** — How you’ll refer to this column from your templates.
     - **Width** — The width for this column specified in either pixels or a percentage.
-    - **Type** — The field or content type for the column. Choose from: Checkbox, Color, Date, Dropdown, Email, Lightswitch, Multi-line text, Number, Single-line text, Time, or URL. An additional _Row Heading_ column type provides a non-editable area for labels, and is most useful in combination with the **Static Rows** option.
+    - **Type** — The field or content type for the column. Choose from: Assets, Checkbox, Color, Date, Dropdown, Email, Entries, Lightswitch, Link, Money, Multi-line text, Number, Single-line text, Time, URL, or Users. An additional _Row Heading_ column type provides a non-editable area for labels, and is most useful in combination with the **Static Rows** option. Plugins can [provide more](../../extend/fields.md#table-cell-types).
+
+      Some column types have settings of their own (like a Dropdown column’s options, or the sources an Entries column can relate), which are configured in a slideout from the column’s **Configure** action. Link columns have the same settings as [Link fields](link.md), and Assets, Entries, and Users columns have the same selection settings as the corresponding relation fields.
 
       ::: tip
       Not all field types are available as table columns due to UI and storage constraints. If you need the full array of custom field types, consider using nested entries via a [Matrix field](matrix.md), instead.
@@ -22,6 +24,9 @@ Table fields have the following settings:
 
 **Default Values**
 :   Define the default row and column values for new instances of the field.
+
+**Default Row Values**
+:   The values each cell gets when an author adds a new row.
 
 **Static Rows**
 :   Choose whether rows can be managed by the author, or if the table should include only the rows defined in **Default Values**. Use the **Row Heading** column type to create read-only labels for each row, and clear all **Column Heading** fields to remove the table’s header.
@@ -44,6 +49,12 @@ Fields that use the **Static Rows** setting will _always_ display the rows defin
 ::: tip
 The appearance of a table field in an element editor will be identical to the table shown in the **Default Values** setting.
 :::
+
+Rows can be reordered by dragging, or with the move options in each row’s handle menu.
+Text cells accept tab-separated values pasted from a spreadsheet, which fill the cells to the right and below (as do Lightswitch, Checkbox, and Dropdown cells).
+Press <kbd>Enter</kbd> to move to the same cell in the next row, and <kbd>Shift</kbd> + <kbd>Enter</kbd> to move back; in multi-line cells, use <kbd>Ctrl</kbd>/<kbd>Command</kbd> + <kbd>Enter</kbd>.
+
+If a column’s type was provided by a plugin that is no longer available, the field becomes read-only, and its settings and content are preserved until the plugin is restored.
 
 ## Development
 
@@ -129,6 +140,24 @@ Table field data evaluates cleanly as a boolean, but you can explicitly check wh
 ```
 
 Other functions, filters, and tags that operate on arrays can also be used on table field data!
+
+### Relations and Links
+
+Entries, Assets, and Users columns store the IDs of the elements they relate, and return [element queries](../../development/element-queries.md) in the owner element’s site.
+Their relations are recorded against the Table field, so you can find elements that a table relates with the `relatedTo` param, including with `field` set to the Table field’s handle:
+
+```twig
+{% set products = craft.entries()
+  .relatedTo({
+    sourceElement: entry,
+    field: 'specifications',
+  })
+  .all() %}
+```
+
+Relations aren’t recorded per column, so `relatedTo` can’t be narrowed to a single column.
+
+Link columns return `CraftCms\Cms\Field\Data\LinkData` objects, just like [Link fields](link.md).
 
 ### Mutating Table Data
 

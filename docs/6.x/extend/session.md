@@ -48,10 +48,42 @@ This example only uses an array to simplify repeated access of the session objec
 You can check each flash category separately by calling `session().get('success')`.
 Within the control panel, this is all handled for you—including support for rich notification boxes with actions.
 
-We provide the static `CraftCms\Cms\Support\Flash` class to set and get these flash messages in a context-agnostic way.
+We provide the static `CraftCms\Cms\Support\Flash` class to set and get these flash messages in a context-agnostic way:
+
+```php
+use CraftCms\Cms\Support\Flash;
+
+use function CraftCms\Cms\t;
+
+Flash::success(t('Widget saved.'));
+Flash::notice(t('Draft applied.'), ['icon' => 'draft']);
+Flash::error(t('Couldn’t save widget.'));
+
+return to_route('my-plugin.widgets.index');
+```
+
+The first argument is a _default_ message: a signed `successMessage` or `failMessage` param in the request (or a plain `notice` param, for `notice()`) takes precedence, so front-end forms can customize it.
+The second argument is an array of display settings for the control panel (like `icon`, `iconLabel`, `details`, or `persist`), and the third is an optional [inline target](cp.md#messages).
+
+On site requests, `Flash` writes to the plain `success`, `notice`, and `error` session keys shown above.
+In the control panel, messages are queued (along with their settings) under a separate `cp-messages` key, and displayed on the next page—whether it’s rendered by Inertia or Twig.
+Plain `back()->with('success', '…')` flashes still work in the control panel, but don’t support settings or targets.
+
+| Method | Description |
+| --- | --- |
+| `success()`, `notice()`, `error()` | Flash a message for the next page, and return its text. |
+| `make($type, $message, $settings, $target)` | Build a message without flashing it (say, to return in a JSON response). |
+| `push($message)` | Flash a message built with `make()`. |
+| `all()` | Every message waiting to be displayed. Twig templates can call `cpMessages()` for the same list. |
+| `getSuccess()`, `getNotice()`, `getError()` | The latest message of a type, for templates. |
 
 ::: tip
-If your controller includes the `CraftCms\Cms\Http\RespondsWithFlash` trait, all of its `as*` methods automatically handle flashing the passed message to the session.
+If your controller includes the `CraftCms\Cms\Http\RespondsWithFlash` trait, its `as*` methods pick the right behavior for each request: redirect requests get a flashed message, and JSON requests get the message in the response body (as `message`, plus a `messages` list in the control panel), with nothing flashed.
+:::
+
+::: warning
+Only flash messages when the response leads to another page.
+A message flashed during a JSON request (or one that fails validation) has nowhere to go, and will appear on whatever page the user loads next.
 :::
 
 To push more data to the session (like entire models), use the `RespondsWithFlash::asModelSuccess()` and `asModelFailure()` methods, or call `with()` on any redirection response (like `back()->with()` or `redirect()->with()`). When using `with()`, make sure your data is in a serializable state:

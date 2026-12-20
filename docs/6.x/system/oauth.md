@@ -6,12 +6,13 @@ includesLlmOutput: true
 # OAuth
 
 Craft includes an OAuth 2 authorization server based on [Laravel Passport](laravel:passport), which lets apps and AI assistants access Craft’s APIs on behalf of a user—without ever seeing their password.
-The authenticated [MCP](mcp.md) server and the [GraphQL API](../development/graphql.md) both use it, and plugins can [protect their own APIs](../extend/mcp.md#oauth-resources) with it.
+The authenticated [MCP](mcp.md) server and the [GraphQL API](../development/graphql.md) both use it, and plugins can [protect their own APIs](../extend/oauth.md) with it.
 
 <!-- more -->
 
 ::: tip
-Craft users can also authenticate via an external OAuth server, via Laravel’s [Socialite](laravel:socialite) package.
+This page covers Craft acting as an OAuth _server_.
+To let users sign in to Craft with an external OAuth provider, see [OAuth Providers](user-management.md#oauth-providers).
 :::
 
 Each API is an OAuth **resource** with its own URL, scopes, and required permissions.
@@ -52,6 +53,12 @@ php artisan passport:keys --force
 ::: warning
 Replacing keys invalidates all access tokens signed with the old key.
 Refresh tokens are encrypted with a key derived from your `APP_KEY`, so they are not revoked when you only replace the signing keys.
+:::
+
+::: tip Upgrading from Craft 5
+Craft 5.12 introduced an OAuth server whose tables and access tokens are compatible with Craft 6.
+If you bring its signing keys (`storage/oauth-private.key` and `storage/oauth-public.key`) along to your Craft 6 project, access tokens issued by Craft 5 remain valid.
+Refresh tokens are encrypted differently in Craft 6, though, so clients will need to authorize again once their access tokens expire.
 :::
 
 ## Configuration
