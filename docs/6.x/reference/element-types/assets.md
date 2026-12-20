@@ -182,7 +182,7 @@ Indexing assets is also a quick way to import a preexisting directory of files w
 ## Uploads
 
 Files are uploaded in chunks, so large uploads can be paused, resumed, and retried without being limited by PHP’s per-request upload size.
-Uploads to [disks](#disks) using Laravel’s `s3` driver are sent directly from the browser to the bucket; uploads to other disks are sent through Craft, using the [tus](https://tus.io/) protocol.
+How files get to Craft depends on the `uploadSessionDisk` setting, not the destination volume’s disk: when it uses Laravel’s `s3` driver, files are sent directly from the browser to that bucket; otherwise (including by default), they’re sent through Craft, using the [tus](https://tus.io/) protocol.
 In the control panel, uploads from the **Assets** index continue in the background as you navigate to other screens.
 
 These settings in the `assets` config group control uploads:

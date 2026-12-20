@@ -122,9 +122,15 @@ use CraftCms\Cms\Ai\Events\TaskRunning;
 use Illuminate\Support\Facades\RateLimiter;
 
 Event::listen(function (TaskRunning $event): void {
-    if (RateLimiter::tooManyAttempts("ai:{$event->task::handle()}", 100)) {
+    $key = "ai:{$event->task::handle()}";
+
+    if (RateLimiter::tooManyAttempts($key, 100)) {
         $event->cancel = true;
+
+        return;
     }
+
+    RateLimiter::increment($key);
 });
 ```
 

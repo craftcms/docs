@@ -108,7 +108,7 @@ use CraftCms\Cms\Asset\AssetTransformers;
 
 public function boot(AssetTransformers $transformers): void
 {
-    $transformers->extend('remote-images', fn ($container, array $config) => new RemoteImageDriver($config));
+    $transformers->extend('remote-images', fn ($container, array $config) => new RemoteImageDriver($config['endpoint'] ?? null));
 }
 ```
 

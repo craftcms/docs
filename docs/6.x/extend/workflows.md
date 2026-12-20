@@ -19,6 +19,8 @@ use CraftCms\Cms\Workflow\Data\WorkflowStageResult;
 use CraftCms\Cms\Workflow\Enums\WorkflowStageStatus;
 use CraftCms\Cms\Workflow\Stages\WorkflowStage;
 
+use function CraftCms\Cms\t;
+
 class AutomaticApprovalStage extends WorkflowStage
 {
     public static function displayName(): string
