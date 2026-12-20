@@ -17,7 +17,7 @@ Craft’s multi-site feature is _not_ meant for managing multiple projects that 
 The author experience is based on the assumption that some content is shared between them, and that users have some overlap in their capabilities or responsibilities.
 :::
 
-The first site is created when you install Craft, using the **Site Name** provided via the [setup GUI](kb:first-time-setup) or [CLI](../reference/cli.md#setup).
+The first site is created when you install Craft, using the **Site Name** provided via the [setup GUI](kb:first-time-setup) or [CLI](../reference/cli-api.md#setup).
 Additional sites are created via <Journey path="Settings, Sites" />.
 
 <BrowserShot
