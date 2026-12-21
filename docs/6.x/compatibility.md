@@ -80,6 +80,9 @@ A few settings have been removed, renamed, or relocated:
 | `omitScriptNameInUrls` | No longer used; the script name is never used when generating URLs. |
 | `pathParam` | No longer used. |
 | `testToEmailAddress` | Use `Mail::alwaysTo($email, $name)` in your app service provider, or switch your mail driver to `log` (or another “black hole” service like [Mailpit](https://docs.ddev.com/en/stable/users/usage/developer-tools/#email-capture-and-review-mailpit)). |
+| `errorTemplatePrefix` | See the [errors](#error-templates) section for new behavior. |
+| `cpIconUrl` | Use `cpIconPath` to include an on-disk SVG. Aliases are supported. |
+| `cpLogoUrl` | Use `cpLogoPath` to include an on-disk SVG. Aliases are supported. |
 
 You can selectively publish Laravel’s default config files from the console:
 
@@ -206,9 +209,9 @@ If your `templates/` directory was not relocated by the upgrade tool, you will n
 All Twig features remain intact, but Craft APIs are no longer accessible via `craft.app`.
 Common use cases for this were…
 
-- **Request data** (`craft.app.request`) — Use `Request.get('paramName')` to retrieve data from a `GET` query string or `POST` body.
+- **Request data** (`craft.app.request`) — Use `Request.input('paramName')` to retrieve data from a `GET` query string or `POST` body.
 - **Session data** (`craft.app.session`) — See the [flashes](#flashes) section, below.
-- **Other services** (`craft.app.entries`, `craft.app.fields`, `craft.app.sites`, …) — All of Craft’s facades are exposed to Twig, using their standard names (`Entries`, `Fields`, `Sites`, …). These proxy classes that are close equivalents to the services you’re familiar with in Craft. For a list of facades, see `extra.laravel.aliases` in `vendor/craftcms/cms/composer.json`.
+- **Other services** (`craft.app.entries`, `craft.app.fields`, `craft.app.sites`, …) — All of Craft’s facades are exposed to Twig, using their standard names (`Entries`, `Fields`, `Sites`, …). These proxy classes are close equivalents to the services you’re familiar with in Craft. For a list of facades, see `extra.laravel.aliases` in `vendor/craftcms/cms/composer.json`.
 
 These filters have been _deprecated_:
 
@@ -294,6 +297,12 @@ This snippet is equivalent to the macro in our [entry form guide](kb:entry-form)
 ```
 
 Submitted values are flashed back to the session and can be retrieved using the `old('fieldName')` Twig helper, after redirection.
+
+### Error Templates
+
+The `errorTemplatePrefix` setting has been removed, so templates must be placed in `resources/views/errors/`, according to Laravel’s [custom error views](laravel:errors#custom-http-error-pages) behavior.
+
+<Todo notes="Explain required changes for generic `error.twig` templates (if any), and/or move this to upgrade.md" />
 
 ## HTML Purification
 
@@ -450,3 +459,27 @@ Route::get('newsletter', function (Request $request) {
 ```
 
 The [templating](extend/templates.md) section of the extension documentation has additional information about `pageTemplate()` and other view helper functions.
+
+## Branding
+
+The `rebrand/` directory is not supported without the adapter.
+In its place, you can explicitly set `cpIconPath` and `cpLogoPath` to a on-disk SVGs:
+
+- `cpIconPath` — The icon that appears in the top-left corner of the control panel. A square graphic (32px by 32px) is recommended.
+- `cpLogoPath` — A graphic displayed on the control panel login page. The dimensions are flexible, but your image is scaled proportionally to 288px in width.
+
+Both settings support [aliases](configuration.md#aliases).
+You can leave your existing icons in the `storage/rebrand/` directory, and add these two settings…
+
+```php
+GeneralConfig::create()
+    // ...
+    ->cpIconPath('@root/storage/rebrand/icon/your-icon-name.svg')
+    ->cpLogoPath('@root/storage/rebrand/logo/your-logo-name.svg')
+;
+```
+
+::: warning
+Historically, the first file in each directory would be picked up, so the icons’ filenames were not important.
+Your files are apt to be named differently!
+:::
