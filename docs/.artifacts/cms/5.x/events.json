@@ -46679,6 +46679,12 @@
     },
     {
         "class": "craft\\web\\ErrorHandler",
+        "name": "EVENT_AFTER_RENDER",
+        "type": "yii\\web\\ErrorHandlerRenderEvent",
+        "desc": "an event that is triggered after HTML error content is rendered."
+    },
+    {
+        "class": "craft\\web\\ErrorHandler",
         "name": "EVENT_SHUTDOWN",
         "type": "yii\\base\\Event",
         "desc": "an event that is triggered when the handler is called by shutdown function via `handleFatalError()`."
