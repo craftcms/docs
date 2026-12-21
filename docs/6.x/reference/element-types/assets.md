@@ -29,7 +29,7 @@ Assets are organized into **volumes**, each of which sits on top of a [disk](#di
 <img src="../../images/assets-new-volume-fs.png" alt="Screenshot of the volume settings screen in Craft with a slide-out for filesystem settings">
 </BrowserShot>
 
-Volumes can store their [transforms](#image-transforms) alongside the original images, or in a separate filesystem altogether. This is useful for private volumes or filesystems that still benefit from having previews available in the control panel.
+Each volume’s **Asset Transformer** setting determines which [transformer](../../development/image-transforms.md#asset-transformers) generates its [transforms](#image-transforms), and where they’re stored. Transforms can be stored alongside the original images, or on a separate disk altogether. This is useful for private volumes or disks that still benefit from having previews available in the control panel.
 
 ### Propagation Method
 
@@ -178,6 +178,71 @@ This option has limited utility on ephemeral filesystems, as any downloaded imag
 :::
 
 Indexing assets is also a quick way to import a preexisting directory of files with Craft: with a fresh [volume](#volumes), drop the files anywhere within its **Base Path**, then index it to create the corresponding asset elements.
+
+## Uploads
+
+Files are uploaded in chunks, so large uploads can be paused, resumed, and retried without being limited by PHP’s per-request upload size.
+How files get to Craft depends on the `uploadSessionDisk` setting, not the destination volume’s disk: when it uses Laravel’s `s3` driver, files are sent directly from the browser to that bucket; otherwise (including by default), they’re sent through Craft, using the [tus](https://tus.io/) protocol.
+In the control panel, uploads from the **Assets** index continue in the background as you navigate to other screens.
+
+These settings in the `assets` config group control uploads:
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `maxUploadFileSize` | 16MB | The maximum size of an uploaded file, in bytes. Accepts shorthand like `'25M'`. |
+| `tempUploadDisk` | A local temp folder | The disk that stores temporary assets (like those uploaded to [assets fields](../field-types/assets.md) before an element is saved) and user photos. |
+| `uploadSessionDisk` | The local `craft-tmp` disk | The disk where incoming files are staged during an upload. |
+| `uploadChunkSize` | 8MB | The maximum size of each request, when uploads are sent through Craft. Lower it if your proxy or web server has a smaller request limit. |
+| `uploadSessionDuration` | 24 hours | How long (in seconds) an inactive upload is kept before [garbage collection](../../system/gc.md) removes it. |
+| `uploader` | `null` | The name of a registered [uploader](../../extend/uploads.md#uploaders). By default, Craft chooses one based on the upload session disk. |
+
+```php
+use CraftCms\Cms\Config\AssetsConfig;
+use CraftCms\Cms\Config\GeneralConfig;
+
+return GeneralConfig::create()
+    ->assets(
+        AssetsConfig::create()
+            ->maxUploadFileSize('200M')
+            ->uploadSessionDisk('upload-sessions')
+    );
+```
+
+::: warning
+If your project runs on more than one server, set `uploadSessionDisk` to a disk that every server can access, as each chunk of an upload may be handled by a different server.
+:::
+
+Processing an uploaded file can still require PHP memory, local temporary space, and time—even when it is uploaded directly to S3.
+
+### S3 Uploads
+
+To upload directly to an S3 bucket, install `league/flysystem-aws-s3-v3` and point `uploadSessionDisk` at a Laravel `s3` disk.
+The bucket’s CORS configuration must allow `GET`, `PUT`, `POST`, and `DELETE` requests from your site’s origin, allow the `Content-Type` header, and expose the `ETag` header.
+
+The credentials Craft uses need permission to create, list, complete, and abort multipart uploads, read and delete temporary objects, and write to the destination.
+We also recommend adding a lifecycle rule to the bucket that aborts incomplete multipart uploads.
+
+### Guest Uploads
+
+Guests can’t upload assets, by default.
+To allow it, register an authorization callback from a module or plugin:
+
+```php
+use CraftCms\Cms\Asset\AssetUploads;
+use Illuminate\Http\Request;
+
+public function boot(AssetUploads $uploads): void
+{
+    $uploads->allowGuestUploadsUsing(function (Request $request, array $file): bool {
+        return $file['folderId'] === 123
+            && $file['size'] <= 10 * 1024 * 1024;
+    });
+}
+```
+
+The callback receives the upload’s `folderId`, `filename`, `size`, and any client-supplied `context`, and is checked again throughout the upload.
+Guests must upload to a specific folder; they can’t replace assets or upload to fields.
+Craft still enforces file type and size limits, and sanitizes images uploaded by guests.
 
 ## Image Transforms
 

@@ -12,7 +12,7 @@ MCP clients discover the _tools_, _resources_, and _prompts_ (collectively, _cap
 
 Craft provides three MCP servers:
 
-- **HTTP (Authenticated)** — Users sign in to Craft and authorize a client using [OAuth](oauth.md). The client then acts as that user, within their [permissions](user-management.md#permissions) and the [access level](#access-levels) they granted it. Any [active user](user-management.md#statuses) can connect, but the exposed capabilities will differ based on their permissions.
+- **HTTP (Authenticated)** — Users sign in to Craft and authorize a client using [OAuth](oauth.md). The client then acts as that user, within their [permissions](user-management.md#permissions) and the [access level](#access-levels) they granted it. Admins and users with the **Access the authenticated MCP server** permission can connect, and the capabilities they get depend on their other permissions.
 - **HTTP (Public)** — Anyone can connect without signing in, but they only get the capabilities and content an administrator has [approved](#public-server).
 - **stdio** — The `mcp/serve` [console command](cli.md) opens a long-running session over [standard input and output](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio), acting as the specified user. This is useful for assistants running on the same machine as Craft.
 
@@ -60,7 +60,7 @@ To set up the authenticated server:
 1. Generate the OAuth signing keys:
 
     ```bash
-    php craft oauth/generate-keys
+    php artisan passport:keys
     ```
 
     See [OAuth](oauth.md#setup) for more about keys and deployment.
@@ -69,6 +69,7 @@ To set up the authenticated server:
 
 The first time a client connects, it opens a browser window where you sign in to Craft using the normal login process (including [two-factor authentication](user-management.md#authentication)), then approve or deny its request on a consent screen.
 
+Users need the **Access the authenticated MCP server** permission (`accessMcp`) to authorize clients and to use the server; admins don’t.
 Craft checks the user’s current account status and permissions on every request, so suspending a user or revoking a permission takes effect immediately. Users can review and revoke the apps they’ve authorized from <Journey path="My Account, Tokens" />, when that screen is [available](oauth.md#personal-access-tokens).
 
 ### Access Levels
@@ -103,8 +104,11 @@ Under <Journey path="Settings, MCP, Public" />, turn on **Enable the public MCP 
 Categories, tags, and global sets aren’t available via MCP (but they can be [entrified](https://craftcms.com/blog/entrification)).
 
 Craft provides two tools, out of the box:
-- `craft-context-get` — Describes the content accessible to the client.
-- `craft-query` — Runs a query against the available content. Public queries return 25 results by default, and at most 100.
+
+- `craft_context_get` — Describes the content accessible to the client.
+- `craft_query` — Runs a query against the available content. Public queries return 25 results by default, and at most 100.
+
+The public server is rate-limited to 60 requests per minute, per IP address.
 
 ::: warning
 Approving a plugin-provided capability can expose data outside the content approvals above.
@@ -119,6 +123,9 @@ The `mcp/serve` command runs an MCP server over `stdin`/`stdout`, acting as the 
 php craft mcp:serve --user=admin
 ```
 
+The `stdio` server doesn’t use OAuth.
+Anyone who can run Craft’s CLI can already read its environment and database credentials, so `--user` identifies whom the server acts as (for permission checks, authorship, and activity), rather than authenticating them.
+
 The user must be active, and not suspended or locked.
 Configure your MCP client to launch this command (from your project’s root) as a local server.
 
@@ -127,6 +134,8 @@ The `stdio` server isn’t restricted by OAuth access levels—it can do anythin
 It omits capabilities that only work over HTTP.
 Restart the process after changing the user’s permissions, the [instructions](#configuration), or the content model outside of that session.
 :::
+
+Upload and download URLs that the `stdio` server returns are built from your `APP_URL`, which must be the site’s absolute URL.
 
 ## Connecting Clients
 
@@ -166,9 +175,12 @@ Field settings and project config values whose keys look sensitive (per the `sec
 Assets can only be created from HTTPS URLs—Craft rejects local paths, private network addresses, redirects, and files that exceed your upload limits.
 
 ::: tip
-Clients learn how to work with Craft by calling the `info.get` tool, which returns instructions about the project, its content model, and installed plugins.
-You can add your own guidance to it with the `instructions` setting in `config/mcp.php`.
+Clients learn how to work with Craft by calling the `info_get` tool, which returns instructions about the project, its content model, and installed plugins.
+You can add your own guidance to it with the `instructions` [setting](#configuration).
+Content guidance that your team maintains in the **AI Guidance & Skills** [utility](ai.md#guidance-skills) is available to clients via the `guidance_get` tool.
 :::
+
+Deletions that the control panel would warn about (like deleting an entry that other entries relate to) aren’t carried out right away: the tool returns the same warnings, and the client must acknowledge them before calling the tool again.
 
 ## Configuration
 
@@ -189,7 +201,10 @@ return GeneralConfig::create()
 ```
 
 `instructions`
-:   Guidance appended to the instructions returned by the `info.get` tool.
+:   Guidance appended to the instructions returned by the `info_get` tool. These are only available to users with control panel access.
+
+`serverInstructions`
+:   Short guidance (like the language your content is written in, or that new entries should be saved as drafts) sent to every client of the authenticated and `stdio` servers when it connects. Every user who can connect receives it, so it mustn’t contain anything internal. Some clients only read the first 2,048 characters of these instructions, including Craft’s own.
 
 `middleware`
 :   An array of additional middleware to apply to any MCP usage over HTTP (including uploads initiated during a `stdio` session).

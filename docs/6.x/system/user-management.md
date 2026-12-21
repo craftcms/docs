@@ -588,6 +588,153 @@ Fine-grained control over registration and sign-in workflows are possible with t
   - `garbageCollection.purgeStaleUserSessionDuration` — How long Craft waits before dropping stale sessions from the `sessions` database table. This may (Default: 90 days)
   - `routing.invalidUserTokenPath` — Where users are redirected if the token or code in an activation or verification link is invalid or has expired.
 
+### OAuth Providers
+
+In Craft Pro, users can sign in to the control panel and front end through an external identity provider (like GitHub, Google, or your organization’s SSO service), using Laravel’s [Socialite](laravel:socialite) package.
+Craft adds a button for each provider to its login screens, then passes logins through its normal access checks.
+Users who sign in this way skip Craft’s [two-step verification](#authentication) prompt.
+
+Socialite isn’t installed by default.
+Require it in your project, then configure providers via `users.oauthProviders`:
+
+```bash
+ddev composer require laravel/socialite
+```
+
+```php
+use CraftCms\Cms\Config\GeneralConfig;
+use CraftCms\Cms\Config\UsersConfig;
+
+return GeneralConfig::create()
+    ->users(
+        UsersConfig::create()
+            ->oauthProviders([
+                'github',
+                'google' => [
+                    'driver' => 'google',
+                    'clientId' => env('GOOGLE_CLIENT_ID'),
+                    'clientSecret' => env('GOOGLE_CLIENT_SECRET'),
+                ],
+            ])
+    );
+```
+
+Providers are keyed by a handle, which appears in their URLs.
+A plain string (like `'github'`) is shorthand for a provider that only sets its `driver`.
+When `driver` is the name of a Socialite driver, Craft merges the provider’s settings into any existing `services.{driver}` [config](laravel:socialite#configuration), with Craft’s values taking precedence; `driver` can also be the class name of a Socialite-compatible provider, in which case `clientId` and `clientSecret` are required.
+
+::: tip
+If Socialite isn’t installed, Craft ignores the configured providers and doesn’t register their routes.
+Providers with invalid settings are left off the login screen, and Craft logs the problem.
+:::
+
+Each provider supports these settings:
+
+| Setting | Description |
+| --- | --- |
+| `driver` | **Required.** A Socialite driver name, or a provider class. |
+| `clientId`, `clientSecret` | Credentials issued by the provider. |
+| `name` | A human-friendly name for the provider. |
+| `label` | The button’s label. Defaults to “Sign in with {name}.” |
+| `icon` | A brand icon to show on the control panel’s login screen. |
+| `scopes` | Scopes to request from the provider. |
+| `with` | Additional parameters to send with the authorization request. |
+| `stateless` | Skip Socialite’s state validation, for providers or infrastructure that don’t support it. |
+| `groups` | User group IDs, UIDs, or handles to assign to new users. |
+| `createsUsers` | Whether a login can create a new user. Defaults to `null`, which follows the [public registration](#public-registration-pro) setting. |
+| `trustsEmail` | Whether the provider verifies that users own the email address it returns. Defaults to `false`. |
+| `controlsAccess` | Whether the provider decides who can access Craft. Defaults to `false`. |
+| `identityResolver`, `userResolver`, `userPopulator`, `groupResolver`, `buttonRenderer` | Classes that customize each step of the login. See [Customization](#customizing-oauth-logins). |
+
+#### Callback URLs
+
+Logins can start from the front end (`oauth/{provider}/redirect`) or the control panel (`{cpTrigger}/oauth/{provider}/redirect`), but both return to the same callback route on the site’s URL: `oauth/{provider}/callback`.
+Logins that start in the control panel add `?context=cp` to the callback URL, so Craft applies control panel access checks.
+
+Providers that match redirect URIs exactly treat these as two different URLs, so register both with the provider if people sign in from the front end _and_ the control panel:
+
+```
+https://my-project.ddev.site/oauth/google/callback
+https://my-project.ddev.site/oauth/google/callback?context=cp
+```
+
+If logins from the front end work but logins from the control panel fail with a redirect URI mismatch, the second URL is probably missing.
+
+#### Matching Users
+
+The first time someone signs in with a provider, Craft looks for an existing user to link their external identity to:
+
+1. A user already linked to that identity;
+2. A user supplied by a listener to the `CraftCms\Cms\Auth\OAuth\Events\OAuthUserLinkResolving` event;
+3. A user with the email address the provider returned, but only if `trustsEmail` is on;
+
+If no user matches, Craft creates one when `createsUsers` allows it, and rejects the login otherwise.
+When `trustsEmail` is off and the returned email belongs to an existing user, Craft rejects the login rather than linking that user or creating a duplicate account.
+
+::: warning
+Only turn on `trustsEmail` when the provider guarantees the email address belongs to the person who signed in.
+Otherwise, anyone who can get the provider to return an email address could sign in as that user.
+:::
+
+New users get their email address and full name from the provider.
+Their username is set to their email address (when `users.useEmailAsUsername` is on), or their nickname, email address, or `{provider}_{identity}` at the provider, in that order.
+The `groups` setting (and a custom `groupResolver`) only apply to new users; Craft never changes an existing user’s groups.
+
+#### Access Control
+
+By default, only users Craft considers [active](#statuses) can sign in with a provider.
+
+With `controlsAccess` on, the provider decides who can access Craft: new users are saved as active, and existing users who are pending, inactive, suspended, or locked are activated when they sign in.
+Suspending these users in Craft won’t stop them from signing in, so revoke their access at the provider, instead.
+Disabled and archived users still can’t sign in.
+
+#### Login Buttons
+
+Craft automatically adds provider buttons to its control panel and front-end login screens.
+To output them in a [custom login template](#custom-template), use the `OAuth` facade:
+
+```twig
+{% for button in OAuth.getLoginButtons() %}
+  {{ button }}
+{% endfor %}
+```
+
+#### Customizing OAuth Logins
+
+Each step of an OAuth login is handled by a class that you can replace for a provider by setting its class name in the provider’s config.
+Each class implements a contract in the `CraftCms\Cms\Auth\OAuth\Contracts` namespace:
+
+| Setting | Contract | Responsibility |
+| --- | --- | --- |
+| `identityResolver` | `ResolvesOAuthIdentity` | Derives the external identity from the Socialite user. Defaults to the provider’s user ID. |
+| `userResolver` | `ResolvesOAuthUser` | Finds an existing user to link to. To add to the default sequence instead of replacing it, listen to `OAuthUserLinkResolving` and set `$event->user`. |
+| `userPopulator` | `PopulatesOAuthUser` | Populates the user before it’s saved. A custom populator replaces the default one entirely. |
+| `groupResolver` | `ResolvesOAuthUserGroups` | Returns group IDs, UIDs, or handles for new users. |
+| `buttonRenderer` | `RendersOAuthButton` | Renders a provider’s login button from a `CraftCms\Cms\Auth\OAuth\Data\ButtonData` object, and returns an `Illuminate\Support\HtmlString`. |
+
+```php
+namespace App\Auth\OAuth;
+
+use CraftCms\Cms\Auth\OAuth\Contracts\RendersOAuthButton;
+use CraftCms\Cms\Auth\OAuth\Data\ButtonData;
+use Illuminate\Support\HtmlString;
+
+class BrandButtonRenderer implements RendersOAuthButton
+{
+    public function handle(ButtonData $button): HtmlString
+    {
+        return new HtmlString(sprintf(
+            '<a class="btn btn--%s" href="%s">%s</a>',
+            e($button->provider->handle),
+            e($button->url),
+            e($button->label),
+        ));
+    }
+}
+```
+
+Custom Socialite drivers must be registered with Socialite before Craft builds the provider.
+
 ## CLI
 
 Craft’s [command line](cli.md) provides admin-level user management tools.

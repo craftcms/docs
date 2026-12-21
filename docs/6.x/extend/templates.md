@@ -25,6 +25,8 @@ Call `renderString()` to evaluate a template that is not stored on-disk:
 $summary = renderString($report->getBlueprint()->summaryFormat, ['report' => $report]);
 ```
 
+`template()` and `pageTemplate()` resolve the template the same way Craft resolves site templates, then render it with Twig or [Blade](#blade), based on the file extension it finds.
+
 All three of these helpers also allow you to override the current _mode_, and render a template using the control panel or site Twig environment:
 
 ```php
@@ -67,12 +69,25 @@ Route::view('my-stats', 'activity/_stats/user-summary');
 
 ## Events
 
-A pair of events are emitted whenever a template is rendered:
+A pair of events are emitted whenever a Twig or Blade template is rendered via `template()` or `pageTemplate()`:
 
-- `CraftCms\Cms\Twig\Events\TemplateRendering`, just before rendering a template. It receives the template path, local variables, and the template mode.
-- `CraftCms\Cms\Twig\Events\TemplateRendered`, after the template is rendered. It receives the same arguments, as well as the final `output`.
+- `CraftCms\Cms\View\Events\TemplateRendering`, just before resolving the template. Listeners can change its `template` path, `variables`, and `templateMode`, or set `isValid` to `false` to cancel rendering.
+- `CraftCms\Cms\View\Events\TemplateRendered`, after the template is rendered. It receives the same properties, the name of the renderer that was used (`rendererName`), and the final `output`, which listeners can modify.
 
 These events are supplemented by `PageTemplateRendering` (before) and `PageTemplateRendered` (after), when a _page_ template is rendered.
+
+```php
+use CraftCms\Cms\View\Events\TemplateRendered;
+use CraftCms\Cms\View\TemplateEngine;
+
+Event::listen(function (TemplateRendered $event) {
+    if ($event->rendererName !== TemplateEngine::Blade->value) {
+        return;
+    }
+
+    $event->output = trim($event->output);
+});
+```
 
 ## Middleware
 
@@ -114,8 +129,16 @@ For example, the preferred way to inject a tracking script or form would be a cu
 
 ## Blade
 
-Craft also supports rendering [Blade templates](laravel:blade).
-While `template()` is exclusively for Twig views, Laravel’s generic `view()` helper will also resolve Blade templates in your plugin’s template root (`resources/templates/` or `resources/views/`), in addition to any other custom template roots you may have registered.
+Craft also supports rendering [Blade templates](../development/blade.md).
+Any `.blade.php` file that `template()` or `pageTemplate()` resolves is rendered with Blade, and Laravel’s generic `view()` helper resolves Blade (and Twig) views in your plugin’s template root, in addition to any other template roots you’ve registered.
+
+Pass a `renderer` argument to force a specific renderer:
+
+```php
+use CraftCms\Cms\View\TemplateEngine;
+
+$html = template('my-plugin/_partial', ['entry' => $entry], renderer: TemplateEngine::Blade);
+```
 
 The same set of global variables is available to Blade, but there are not direct equivalents to all of Twig’s filters, functions, tests, or operators.
 However, because Blade is essentially a normal PHP environment, you can reach directly for any of the underlying features.
@@ -137,6 +160,31 @@ app(\CraftCms\Cms\Twig\Twig::class)->registerExtension($extension);
 ::: tip
 See the Laravel docs for information about [extending Blade](laravel:blade#extending-blade).
 :::
+
+### Renderers
+
+Craft picks a renderer for each template based on its file extension.
+The built-in `twig` and `blade` renderers are represented by the `CraftCms\Cms\View\TemplateEngine` enum, but plugins can add their own by implementing `CraftCms\Cms\View\Contracts\TemplateRendererInterface` and registering it in a service provider’s `boot()` method:
+
+```php
+use CraftCms\Cms\Support\Facades\Template;
+use Illuminate\Contracts\Container\Container;
+use MyOrg\MyPlugin\Templates\MarkdownRenderer;
+
+public function boot(): void
+{
+    Template::extend(
+        'markdown',
+        fn (Container $container) => $container->make(MarkdownRenderer::class),
+    );
+}
+```
+
+Renderers are consulted in the order they’re registered, and the first one that supports a resolved file renders it.
+New renderers are added after the built-in ones; registering an existing name replaces its renderer without changing its position.
+A replacement for the built-in Twig renderer must implement `CraftCms\Cms\View\Contracts\TwigRendererInterface`.
+
+Craft creates renderers once per request (or Octane operation), so resolve request-specific dependencies from the supplied container rather than capturing them in your closure.
 
 <Block label="Twig extension refactoring">
 
@@ -189,7 +237,7 @@ use CraftCms\Cms\View\Events\TemplateGlobalsResolving;
 
 public function boot(): void
 {
-    Event::listen(function (TemplateGlobalsResolving::class $event) {
+    Event::listen(function (TemplateGlobalsResolving $event) {
         $event->globals['reporting'] = app(Manager::class);
     });
 }

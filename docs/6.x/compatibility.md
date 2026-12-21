@@ -316,7 +316,7 @@ The new defaults are intended to be equivalent.
 
 You have two options for configuration, both of which use a [standard config schema](https://symfony.com/doc/current/html_sanitizer.html#configuration):
 
-1. **Config file:** Create a new PHP file in `config/craft/sanitiziers/`, and return an array:
+1. **Config file:** Create a new PHP file in `config/craft/sanitizers/`, and return an array. The file’s name (without its extension) becomes the sanitizer’s name, and a `default.php` file replaces Craft’s default sanitizer:
     ```php
     <?php
 
@@ -351,10 +351,11 @@ You have two options for configuration, both of which use a [standard config sch
     HtmlSanitizers::extend('links-only', new HtmlSanitizer($config));
     ```
 
-Plugins can contribute configurations using the second method.
+Plugins can contribute configurations using the second method, or [customize the default sanitizer](extend/helpers.md#sanitizing-html).
 
-The `purify` Twig filter has also been replaced with the appropriately-named `sanitize` filter.
-Like the old one, this filter accepts a custom configuration handle, like `instructions | sanitize('links-only')`
+The `purify` Twig filter has also been replaced with the appropriately-named [`sanitize`](reference/twig/filters.md#sanitize) filter.
+Like the old one, this filter accepts a custom configuration handle, like `instructions | sanitize('links-only')`.
+The Yii adapter keeps `purify` working (still using HTMLPurifier and your existing `config/craft/htmlpurifier/` configs) until you’ve updated your templates.
 
 ## Markdown
 
@@ -370,7 +371,7 @@ Markdown::parse($text);
 Markdown::parseParagraph($line);
 ```
 
-The `md` Twig filter remains functionally identical.
+The `md` Twig filter remains functionally identical, except that the `pre-escape` flavor is now called `pre-encoded`.
 
 ### Commands
 

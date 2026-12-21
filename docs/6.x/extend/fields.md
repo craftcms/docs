@@ -37,29 +37,29 @@ The adapter takes care of wrapping Yii validation rules from the corresponding l
 
 ## Settings
 
-Field settings are defined with the new [form builder](forms.md).
+Field settings are defined with the new [UI builder](forms.md).
 
-Implement a `settingsForm()` method, and return a `CraftCms\Cms\Form\Form` fragment:
+Implement a `settingsUi()` method, and return a `CraftCms\Cms\Ui\Ui` fragment:
 
 ```php
-use CraftCms\Cms\Form\Controls\Text;
-use CraftCms\Cms\Form\Form;
-use CraftCms\Cms\Form\FormContext;
-use CraftCms\Cms\Form\Nodes\Field as FormField;
+use CraftCms\Cms\Ui\Controls\Text;
+use CraftCms\Cms\Ui\Ui;
+use CraftCms\Cms\Ui\UiContext;
+use CraftCms\Cms\Ui\Nodes\Field;
 
 use function CraftCms\Cms\t;
 
-public function settingsForm(FormContext $context = new FormContext): ?Form
+public function settingsUi(UiContext $context = new UiContext): ?Ui
 {
-    return Form::make([
-        FormField::make(t('Validation pattern'))
+    return Ui::make([
+        Field::make(t('Validation pattern'))
             ->instructions(t('The regular expression that the field’s value must match.', category: 'my-plugin'))
             ->control(Text::make('expression')->value($this->expression)),
     ]);
 }
 ```
 
-Every time Craft calls `settingsForm()`, the field class is hydrated with the current input (valid or not).
+Every time Craft calls `settingsUi()`, the field class is hydrated with the current input (valid or not).
 Complex field settings can be hidden until they are relevant, using normal control flow:
 
 ```php
@@ -70,14 +70,14 @@ $validationStringColumns = [
     ],
 ];
 
-$form = Form::make([
-    FormField::make(t('Required strings'), Table::make('requiredSubstrings')
+$form = Ui::make([
+    Field::make(t('Required strings'), Table::make('requiredSubstrings')
         ->columns($validationStringColumns)
         ->allowAdd()
         ->allowDelete()
         ->allowReorder())
         ->instructions(t('One or more strings that must be present in the value.', category: 'my-plugin')),
-    FormField::make(t('Forbidden strings'), Table::make('forbiddenSubstrings')
+    Field::make(t('Forbidden strings'), Table::make('forbiddenSubstrings')
         ->columns($validationStringColumns)
         ->allowAdd()
         ->allowDelete()
@@ -88,7 +88,7 @@ $form = Form::make([
 // Allow direct control using regular expressions if the developer has not added any required/forbidden strings:
 if (empty($this->requiredSubstrings) && empty($this->forbiddenSubstrings)) {
     $form->add(
-        FormField::make(t('Validation pattern'), Text::make('expression')->value($this->expression))
+        Field::make(t('Validation pattern'), Text::make('expression')->value($this->expression))
             ->instructions(t('The regular expression that the field’s value must match.', category: 'my-plugin')),
     );
 }
@@ -97,16 +97,16 @@ return $form;
 ```
 
 ::: tip
-The [adapter](adapter.md) automatically injects HTML from your existing `getSettingsHtml()` method into a shim so they remain compatible with the form builder.
+The [adapter](adapter.md) automatically injects HTML from your existing `getSettingsHtml()` method into a shim so they remain compatible with the UI builder.
 :::
 
 ## Input
 
-Element forms also use the new [form builder](forms.md), but you are only responsible for the [control](forms.md#controls) part of the field.
-Craft wraps the `CraftCms\Cms\Form\Contracts\Control` instance returned from your `formControl()` method in a complete field, using its configured label, instructions, and so on:
+Element forms also use the new [UI builder](forms.md), but you are only responsible for the [control](forms.md#controls) part of the field.
+Craft wraps the `CraftCms\Cms\Ui\Contracts\Control` instance returned from your `uiControl()` method in a complete field, using its configured label, instructions, and so on:
 
 ```php
-public function formControl(FieldContext $context): Control
+public function uiControl(FieldContext $context): Control
 {
     return Choice::make($context->path)
         ->options([
@@ -163,4 +163,116 @@ Note that Craft quietly swallows these exceptions, so it can be helpful for deve
 
 ::: tip
 Craft adds a number of methods to Laravel’s query builder (like `whereParam()`, in the example), in `CraftCms\Cms\Database\DatabaseServiceProvider`, which correspond with the old `Db::parseParam()` helper methods.
+:::
+
+## Table Cell Types
+
+Plugins can add column types to [Table fields](../reference/field-types/table.md) by extending `CraftCms\Cms\Field\TableCells\TableCell` (or one of the built-in cell types in that namespace, when its value handling fits).
+Cell types are [configurable components](forms.md#components), so public properties become settings, `settingsUi()` provides their editing controls in the column’s **Configure** slideout, and `getRules()` validates them:
+
+```php
+namespace MyOrg\Inventory\TableCells;
+
+use CraftCms\Cms\Field\TableCells\Number;
+use CraftCms\Cms\Field\TableCells\TableCellContext;
+use CraftCms\Cms\Ui\Controls\Control;
+use CraftCms\Cms\Ui\Controls\Number as NumberControl;
+use CraftCms\Cms\Ui\Nodes\Field;
+use CraftCms\Cms\Ui\Ui;
+use CraftCms\Cms\Ui\UiContext;
+use GraphQL\Type\Definition\Type;
+
+use function CraftCms\Cms\t;
+
+class Quantity extends Number
+{
+    public int $minimum = 0;
+
+    public static function displayName(): string
+    {
+        return t('Quantity', category: 'inventory');
+    }
+
+    protected function createControl(TableCellContext $context): Control
+    {
+        return NumberControl::make($context->path)
+            ->min($this->minimum)
+            ->step(1);
+    }
+
+    public function settingsUi(UiContext $context = new UiContext): ?Ui
+    {
+        return Ui::make([
+            Field::make(
+                t('Minimum quantity', category: 'inventory'),
+                NumberControl::make('minimum')->min(0)->step(1)->value($this->minimum),
+            ),
+        ]);
+    }
+
+    public function getRules(): array
+    {
+        return ['minimum' => ['integer', 'min:0']];
+    }
+
+    public function getValueRules(): array
+    {
+        return ['nullable', 'integer', "min:{$this->minimum}"];
+    }
+
+    public function gqlType(): Type
+    {
+        return Type::int();
+    }
+}
+```
+
+`createControl()` returns the cell’s editing [control](forms.md#controls), at the path provided by the context.
+Craft sets the control’s value for you.
+
+Register the cell type with the `CraftCms\Cms\Field\TableCellTypes` [registry](registries.md):
+
+```php
+use CraftCms\Cms\Field\TableCellTypes;
+use MyOrg\Inventory\TableCells\Quantity;
+
+public function boot(TableCellTypes $cellTypes): void
+{
+    $cellTypes->register(Quantity::class);
+}
+```
+
+Plugin cell types are stored in each column’s config by their class name, so keep the class name stable (or migrate existing fields’ settings when you rename it).
+
+Cell types control their values with these methods:
+
+| Method | Purpose |
+| --- | --- |
+| `normalizeValue($value, $fromRequest)` | Converts stored or submitted data into the value templates receive. |
+| `serializeValue($value, $forDb)` | Converts the value back to something JSON-encodable (an array, boolean, number, string, or `null`). |
+| `controlValue($context)` | Adapts the normalized value for the control. Defaults to `serializeValue()`. |
+| `getValueRules()` | Laravel validation rules for the _serialized_ value. |
+| `searchKeywords($value)` | Text added to the element’s search keywords. |
+| `gqlType()` / `gqlInputType()` | GraphQL types for queries and mutations. Both default to `String`. |
+
+Cell types that refer to elements implement `CraftCms\Cms\Field\Contracts\ElementAwareTableCellInterface`, so the Table field can localize their values and track their references.
+To add a relational column for another element type, extend `CraftCms\Cms\Field\TableCells\BaseRelationCell`, and return its relation field type from `fieldType()`.
+
+::: tip
+The same `CraftCms\Cms\Ui\Controls\Table` control that Table fields use is available for your own [settings UIs](forms.md).
+Its columns accept controls directly, and your settings model is responsible for normalizing and validating the data:
+
+```php
+Field::make(t('Quantities', category: 'inventory'), Table::make('quantities')
+    ->columns([
+        'quantity' => [
+            'heading' => t('Quantity', category: 'inventory'),
+            'control' => NumberControl::make('quantity')->min(0)->step(1),
+        ],
+    ])
+    ->defaultValues(['quantity' => 0])
+    ->allowAdd()
+    ->allowDelete()
+    ->allowReorder());
+```
 :::

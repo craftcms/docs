@@ -16,7 +16,7 @@ A workflow is made up of one or more _stages_, which execute one at a time, top 
 Craft comes with a single built-in stage type, **User Review**.
 
 ::: tip
-Plugins can add stage types using the `CraftCms\Cms\Workflow\WorkflowStageTypes` [registry](../extend/registries.md).
+Plugins can [add stage types](../extend/workflows.md).
 :::
 
 ### User Review
@@ -38,7 +38,24 @@ The primary form’s **Request review** button (which replaces the standard **Cr
 Any comment text you provide when submitting for review (or via the **Activity** feed) will be visible to reviewers.
 
 Craft notifies potential reviewers, and moves the draft into read-only mode.
-You may withdraw a draft from review by pressing **Start editing** in the banner in the footer.
+You can unlock the draft by pressing **Start editing** in the banner in the footer; stages that have already been approved stay approved.
+
+Once every stage approves the draft, a user who can save the entry can apply it.
+If it fails validation at that point, the approval stands, but correcting the draft re-opens its final stage.
+
+### Changes During Review
+
+Changing a draft’s content while it’s under review doesn’t restart the workflow, but it does clear any approvals for the _current_ stage (earlier stages remain approved).
+Changing a draft after it has been approved re-opens its final stage, which must approve it again.
+
+Each run keeps a snapshot of the workflow as it was when the draft was submitted.
+Changing a stage’s type, order, or settings, changing a section’s workflow, or deleting a workflow invalidates its pending and approved runs, and their drafts must be submitted again.
+Renaming a workflow or its stages has no effect on existing runs.
+
+### Disabled Entries
+
+Workflows only govern changes to enabled entries.
+Disabled entries can be created and saved directly; enabling one sends the change through a draft, which can then be submitted for review.
 
 ### Reviewers
 
@@ -65,3 +82,10 @@ Administrators have two special capabilities, during review:
 ## Applying Workflows
 
 To use a workflow, select it from a [section](../reference/element-types/entries.md#sections)’s edit screen.
+
+Workflows apply to changes made in the control panel (and other user-facing requests).
+Plugins, console commands, and other trusted code that save entries directly are responsible for deciding whether to create a draft.
+
+::: tip
+Plugins can add stage types, react to workflow activity, and add workflow support to their own element types. See [Extending Workflows](../extend/workflows.md).
+:::

@@ -65,7 +65,6 @@ These feature registries accept one or more class string identifiers to `registe
 | GraphQL mutations | `CraftCms\Cms\Gql\GqlMutations` |
 | GraphQL queries | `CraftCms\Cms\Gql\GqlQueries` |
 | GraphQL types | `CraftCms\Cms\Gql\GqlTypes` |
-| Image transformers | `CraftCms\Cms\Image\ImageTransformers` |
 | Link types | `CraftCms\Cms\Field\LinkTypes` |
 | MCP capabilities | `CraftCms\Cms\Mcp\CapabilityRegistry` |
 | MCP element adapters | `CraftCms\Cms\Mcp\Elements\ElementAdapterRegistry` |
@@ -99,6 +98,21 @@ public function boot(AssetFileKinds $fileKinds): void
     ]);
 }
 ```
+
+#### Asset transform drivers
+
+Transform drivers are registered by name, with a closure that builds the driver from a transformer’s config, like Laravel’s `Storage::extend()`:
+
+```php
+use CraftCms\Cms\Asset\AssetTransformers;
+
+public function boot(AssetTransformers $transformers): void
+{
+    $transformers->extend('remote-images', fn ($container, array $config) => new RemoteImageDriver($config['endpoint'] ?? null));
+}
+```
+
+<See path="transform-drivers.md" />
 
 #### Native field layout fields
 
