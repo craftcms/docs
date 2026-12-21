@@ -2,5 +2,9 @@
   "6.x": {
     "tag": "6.0.0-beta.4",
     "stability": "beta"
+  },
+  "5.x": {
+    "tag": "5.12.7",
+    "stability": "stable"
   }
 }
