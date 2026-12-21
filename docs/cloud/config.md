@@ -63,7 +63,7 @@ For the latest information on supported PHP and Node.js versions, see our [Cloud
 
 ### Redirects and Rewrites
 
-In addition to the above runtime and build settings, you can configure any number of [redirection and rewrite rules](redirects.md). These rules are evaluated _before_ the request reaches your Craft application, and can be used to normalize URLs, proxy assets or artifacts, redirect secondary domains, or map legacy URLs to your new site.
+In addition to the above runtime and build settings, you can configure any number of [redirection and rewrite rules](routing.md). These rules are evaluated _before_ the request reaches your Craft application, and can be used to normalize URLs, proxy assets or artifacts, redirect secondary domains, or map legacy URLs to your new site.
 
 ### Cache Keys
 

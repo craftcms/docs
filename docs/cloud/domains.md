@@ -104,7 +104,7 @@ We have _not_ been able to verify CNAME flattening or ANAME support for these se
 Each domain can have any number of subdomains.
 Subdomains can point to the same environment as the primary domain (great for multi-site projects) or a different environment (perfect for a staging environment).
 
-You may also directly add and verify a non-apex domain if your project will never need to serve traffic from the apex—but we only recommend this in limited circumstances, like when using [rewrites and redirects](redirects.md).
+You may also directly add and verify a non-apex domain if your project will never need to serve traffic from the apex—but we only recommend this in limited circumstances, like when using [rewrites and redirects](routing.md).
 Domain [verification](#verify-ownership) is possible without routing traffic to a apex domain; you can then send traffic from more subdomains using the `CNAME` records in the **Route Traffic** table.
 
 ## SSL
@@ -123,7 +123,7 @@ Every Cloud project includes one root domain, and as many subdomains as you need
 
 ## Redirection
 
-After adding your apex domain _and_ a `www` subdomain, you can create a [redirection rule](redirects.md) that matches one or the other to ensure traffic is always served at a single address.
+After adding your apex domain _and_ a `www` subdomain, you can create a [redirection rule](routing.md) that matches one or the other to ensure traffic is always served at a single address.
 
 ## Troubleshooting
 

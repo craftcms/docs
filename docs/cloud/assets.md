@@ -143,7 +143,7 @@ The Cloud extension will construct predictable production URLs for _existing_ as
 
 ## Custom URLs
 
-You can configure a custom [rewrite](redirects.md#rewrites) to serve assets from additional, non-default URLs or paths.
+You can configure a custom [rewrite](routing.md#rewrites) to serve assets from additional, non-default URLs or paths.
 However, Craft will continue to generate canonical CDN URLs, unless you explicitly set a **Base URL** in the filesystem’s settings.
 
 ::: danger

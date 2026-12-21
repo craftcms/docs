@@ -37,7 +37,7 @@
 | [limit](#limit)                                 | Determines the number of assets that should be returned.
 | [notRelatedTo](#notrelatedto)                   | Narrows the query results to only assets that are not related to certain other elements.
 | [offset](#offset)                               | Determines how many assets should be skipped in the results.
-| [orderBy](#orderby)                             | Determines the order that the assets should be returned in. (If empty, defaults to `dateCreated DESC, elements.id`.)
+| [orderBy](#orderby)                             | Determines the order that the assets should be returned in. (If empty, defaults to `dateCreated DESC, id DESC`.)
 | [preferSites](#prefersites)                     | If [unique](#unique) is set, this determines which site should be selected when querying multi-site elements.
 | [prepForEagerLoading](#prepforeagerloading)     | Prepares the query for lazy eager loading.
 | [prepareSubquery](#preparesubquery)             | Prepares the element query and returns its subquery (which determines what elements will be returned).
@@ -872,8 +872,7 @@ $assets = \craft\elements\Asset::find()
 
 <a class="ref-defined-by" href="https://docs.craftcms.com/api/v5/craft-elements-db-elementquery.html#method-orderby" target="_blank" rel="noopener noreferer">Defined by <code>craft\elements\db\ElementQuery</code></a>
 
-Determines the order that the assets should be returned in. (If empty, defaults to `dateCreated DESC,
-    elements.id`.)
+Determines the order that the assets should be returned in. (If empty, defaults to `dateCreated DESC, id DESC`.)
 
 
 
@@ -1172,6 +1171,7 @@ Possible values include:
 | `1000` | with a size of 1,000 bytes (1KB).
 | `'< 1000000'` | with a size of less than 1,000,000 bytes (1MB).
 | `['>= 1000', '< 1000000']` | with a size between 1KB and 1MB.
+| `['or', ['and', '>= 500', '< 1500'], ['and', '>= 2500', '< 3500']]` | with a size between 500 and 1,499 bytes, or 2,500 and 3,499 bytes.
 
 
 

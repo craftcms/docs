@@ -347,6 +347,7 @@ module.exports = {
             "plugin-settings",
             "project-config",
             "changelogs-and-updates",
+            "security",
             "plugin-editions",
             "plugin-store"
           ]

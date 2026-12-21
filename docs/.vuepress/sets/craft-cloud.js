@@ -60,7 +60,7 @@ module.exports = {
           "backups",
           "regions",
           "domains",
-          "redirects",
+          "routing",
           "plugin-development",
           "status",
           "cloudflare",
@@ -81,6 +81,7 @@ module.exports = {
         title: "Help",
         collapsable: false,
         children: [
+          "diagnostics",
           "faq",
           "troubleshooting",
           "security",

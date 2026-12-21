@@ -123,6 +123,7 @@ In addition to `name` and `handle` (both of which are required), there are a few
 - `developerUrl` — The developer URL. If not set, the `homepage` property will be used, or the first author’s `homepage` (via the `authors` property).
 - `developerEmail` — The support email. If not set, the `support.email` property will be used.
 - `documentationUrl` — The plugin’s documentation URL. If not set, the `support.docs` property will be used.
+- `accessibilityStatementUrl` — The URL to the plugin’s accessibility statement. If not set, Craft Console looks for an `ACCESSIBILITY` file (such as `ACCESSIBILITY.md`) in the repository’s root.
 
 Some of these values are displayed in the Craft control panel (in <Journey path="Settings, Plugins" />—[see below](#plugin-icons) for an example) and used to auto-populate a handful of fields when you begin the Plugin Store submission process. We encourage you to provide a more thorough description—or update its details any time thereafter—via [Craft Console](kb:what-is-craft-console)—descriptions and URLs are _not_ synchronized again.
 
