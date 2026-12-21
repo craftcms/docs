@@ -1,0 +1,20 @@
+name: Pull into craftcms/cms
+
+# Starts craftcms/cms's docs pull, which applies changes to a Craft docset synced from craftcms/cms to its major's
+# docs/ folder there, so the next release's docs include them. Release syncs come from craftcms/cms, so they're skipped.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/6.x/**'
+
+jobs:
+  pull:
+    if: github.repository == 'craftcms/docs' && !contains(github.event.head_commit.message, 'Cms-Tag:')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Start the 6.x docs pull
+        env:
+          GH_TOKEN: ${{ secrets.DOCS_SYNC_TOKEN }}
+        run: gh workflow run docs-pull.yml --repo craftcms/cms --ref 6.x
