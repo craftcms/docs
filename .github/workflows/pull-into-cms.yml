@@ -7,6 +7,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'docs/5.x/**'
       - 'docs/6.x/**'
 
 jobs:
@@ -14,7 +15,11 @@ jobs:
     if: github.repository == 'craftcms/docs' && !contains(github.event.head_commit.message, 'Cms-Tag:')
     runs-on: ubuntu-24.04
     steps:
-      - name: Start the 6.x docs pull
+      # A pull with nothing new to apply exits without a commit, so both majors' pulls start on any docset change
+      - name: Start the docs pulls
         env:
           GH_TOKEN: ${{ secrets.DOCS_SYNC_TOKEN }}
-        run: gh workflow run docs-pull.yml --repo craftcms/cms --ref 6.x
+        run: |
+          for branch in 5.x 6.x; do
+            gh workflow run docs-pull.yml --repo craftcms/cms --ref "$branch"
+          done
