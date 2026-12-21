@@ -1,3 +1,11 @@
+const releases = require("./craft-cms-releases.json");
+
+// Docsets synced from craftcms/cms get their stability from the release they came from
+const stabilityFlag = (version) => {
+  const stability = releases[version] && releases[version].stability;
+  return stability && stability !== "stable" ? { stabilityFlag: stability } : {};
+};
+
 module.exports = {
   title: "Craft CMS Documentation | %v",
   setTitle: "Craft CMS",
@@ -5,7 +13,7 @@ module.exports = {
   icon: "/docs/icons/craft.svg",
   baseDir: "",
   versions: [
-    ["6.x", { label: "6.x", stabilityFlag: 'beta' }],
+    ["6.x", { label: "6.x", ...stabilityFlag("6.x") }],
     ["5.x", { label: "5.x" }],
     ["4.x", { label: "4.x" }],
     ["3.x", { label: "3.x", isEol: true }],
@@ -16,220 +24,7 @@ module.exports = {
   searchPlaceholder: "Search the Craft docs",
   primarySet: true,
   sidebar: {
-    "6.x": {
-      "/reference/": [
-        {
-          title: "Reference",
-          collapsable: false,
-          children: [
-            ["", "Index"],
-          ],
-        },
-        {
-          title: "Element Types",
-          collapsable: false,
-          children: [
-            "element-types/addresses",
-            "element-types/assets",
-            "element-types/entries",
-            "element-types/users",
-          ],
-        },
-        {
-          title: "Field Types",
-          collapsable: false,
-          children: [
-            ["field-types/addresses", "Addresses"],
-            ["field-types/assets", "Assets"],
-            ["field-types/button-group", "Button Group"],
-            ["field-types/checkboxes", "Checkboxes"],
-            ["field-types/color", "Color"],
-            ["field-types/content-block", "Content Block"],
-            ["field-types/country", "Country"],
-            ["field-types/date-time", "Date/Time"],
-            ["field-types/dropdown", "Dropdown"],
-            ["field-types/email", "Email"],
-            ["field-types/entries", "Entries"],
-            ["field-types/icon", "Icon"],
-            ["field-types/json", "JSON"],
-            ["field-types/lightswitch", "Lightswitch"],
-            ["field-types/link", "Link"],
-            ["field-types/markdown", "Markdown"],
-            ["field-types/matrix", "Matrix"],
-            ["field-types/money", "Money"],
-            ["field-types/multi-select", "Multi-select"],
-            ["field-types/number", "Number"],
-            ["field-types/plain-text", "Plain Text"],
-            ["field-types/radio-buttons", "Radio Buttons"],
-            ["field-types/range", "Range"],
-            ["field-types/table", "Table"],
-            ["field-types/time", "Time"],
-            ["field-types/users", "Users"],
-          ],
-        },
-        {
-          title: "Configuration",
-          collapsable: false,
-          children: [
-            "config/general",
-          ],
-        },
-        {
-          title: "Twig",
-          collapsable: false,
-          children: [
-            "twig/filters",
-            "twig/functions",
-            "twig/global-variables",
-            "twig/tags",
-            "twig/tests"
-          ],
-        },
-        {
-          title: "Blade",
-          collapsable: false,
-          children: [
-            "blade/directives",
-          ],
-        },
-        {
-          title: "APIs",
-          collapsable: false,
-          children: [
-            "http-api",
-            "cli-api",
-          ],
-        },
-      ],
-      "/extend/": [
-        {
-          title: "Getting Started",
-          collapsable: false,
-          children: [
-            "",
-            "adapter",
-            // "resources",
-            "upgrade",
-            "avenues",
-            "approach",
-            "local-dev",
-            "structure",
-            "provider",
-            "registries",
-          ],
-        },
-        {
-          title: "Topics",
-          collapsable: false,
-          children: [
-            "assets",
-            "macros",
-            "commands",
-            "config",
-            "cp",
-            "http",
-            "forms",
-            "elements",
-            "eloquent-elements",
-            "activity",
-            "workflows",
-            "events",
-            "fields",
-            "disks",
-            "uploads",
-            "transform-drivers",
-            "helpers",
-            "queue",
-            "logging",
-            "mail",
-            "migrations",
-            "models",
-            "scheduling",
-            "services",
-            "session",
-            "oauth",
-            "mcp",
-            "ai",
-            "templates",
-            "translation",
-            "validation",
-            "widgets",
-          ],
-        }
-      ],
-      "/": [
-        {
-          title: "Welcome",
-          collapsable: false,
-          children: [
-            ["", "About Craft CMS"],
-            "coc",
-          ],
-        },
-        {
-          title: "Projects",
-          collapsable: false,
-          children: [
-            "requirements",
-            "install",
-            ["configure", "Configuration"],
-            "editions",
-            "update",
-            "deploy",
-            "upgrade",
-            ["compatibility", "Compatibility"],
-          ],
-        },
-        {
-          title: "System",
-          collapsable: false,
-          children: [
-            "system/directory-structure",
-            "system/control-panel",
-            "system/user-management",
-            "system/elements",
-            "system/drafts-revisions",
-            "system/releases",
-            "system/workflows",
-            "system/fields",
-            "system/relations",
-            "system/sites",
-            "system/searching",
-            "system/project-config",
-            "system/plugins",
-            "system/cli",
-            "system/routing",
-            "system/oauth",
-            "system/ai",
-            "system/mcp",
-          ],
-          toggleChildren: [
-            "system/object-templates",
-            "system/reference-tags",
-            "system/logging",
-            "system/queue",
-            "system/mail",
-            "system/gc"
-          ]
-        },
-        {
-          title: "Front-End Development",
-          collapsable: false,
-          children: [
-            "development/templates",
-            "development/twig",
-            "development/blade",
-            "development/element-queries",
-            "development/eager-loading",
-            "development/image-transforms",
-            "development/forms",
-            "development/accessibility",
-            "development/graphql",
-            "development/collections",
-          ]
-        },
-      ],
-    },
+    "6.x": require("../../6.x/sidebar.js"),
     "5.x": {
       // Sections here are greedily-matched, so the more specific ones must come first:
       "/reference/": [
