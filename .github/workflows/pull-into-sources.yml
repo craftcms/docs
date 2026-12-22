@@ -1,0 +1,34 @@
+name: Pull into source repos
+
+# Starts the docs pull in the source repo of each docset in docsets.json that a push changed, which applies the
+# changes to that repo's docs/ folder, so its next release's docs include them. Release syncs come from the source
+# repos, so they're skipped. pull-into-cms.yml still handles the docsets synced from craftcms/cms.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+
+jobs:
+  pull:
+    if: github.repository == 'craftcms/docs' && !contains(github.event.head_commit.message, 'Synced-From:')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # A pull with nothing new to apply exits without a commit, so a docset's pull starts on any change to it
+      - name: Start the docs pulls
+        env:
+          GH_TOKEN: ${{ secrets.DOCS_SYNC_TOKEN }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git fetch --quiet --depth=1 origin "$BEFORE"
+          changed=$(git diff --name-only "$BEFORE" HEAD)
+          jq -r 'to_entries[] | [.key, .value.repo, .value.branch] | @tsv' docsets.json |
+            while IFS=$'\t' read -r docset repo branch; do
+              if grep -q "^docs/$docset/" <<< "$changed"; then
+                echo "docs/$docset changed: starting the docs pull on $repo $branch"
+                gh workflow run docs.yml --repo "$repo" --ref "$branch"
+              fi
+            done
