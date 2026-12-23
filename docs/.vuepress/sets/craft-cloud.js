@@ -85,6 +85,7 @@ module.exports = {
           "faq",
           "troubleshooting",
           "security",
+          "changelog",
         ],
       },
     ],
