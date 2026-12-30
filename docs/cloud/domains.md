@@ -132,6 +132,7 @@ After adding your apex domain _and_ a `www` subdomain, you can create a [redirec
 Some <abbr title="Internet service provider">ISPs</abbr> cache DNS lookups more aggressively than others, and can influence when and what records you see from your own internet connection.
 
 - Use [DNS Checker](https://dnschecker.org) from any web browser to verify your changes from multiple locations.
+- Use [DNS Fresh](https://dnsfresh.com/dns-propagation-checker) to see which public DNS services still have a cached answer from before your change, and when each copy expires.
 - The unix command line tool `dig` can be used to query specific DNS providers. For example, you can use Cloudflare’s own [1.1.1.1](https://one.one.one.one) resolver like this: `dig @1.1.1.1 craftcms.com`
 
 ### Cloudflare Users
